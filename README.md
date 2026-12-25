@@ -29,6 +29,8 @@
 
 [Kimi-3.1-pro](kimi31pro-cat-exploded-view.html)
 
+[Kimi3.2-flash](kimi32flash-cat-exploded-view.html)
+
 [GPT6-luna](GPT6-luna-cat-exploded-view.html)
 
 [DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)
