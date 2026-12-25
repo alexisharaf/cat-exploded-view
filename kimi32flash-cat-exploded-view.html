@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кот обыкновенный — Взрыв-схема (Cat Exploded View)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 28 L10 8 L26 18 Q32 16 38 18 L54 8 L52 28 Q58 36 54 46 Q48 56 32 56 Q16 56 10 46 Q6 36 12 28Z' fill='%23f79433' stroke='%232b1b12' stroke-width='4'/%3E%3Ccircle cx='23' cy='34' r='4' fill='%232b1b12'/%3E%3Ccircle cx='41' cy='34' r='4' fill='%232b1b12'/%3E%3Cpath d='M28 42 Q32 46 36 42' fill='none' stroke='%232b1b12' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+  }
+  body[data-theme="blueprint"] {
+    --bg: #091626;
+    --sheet-bg: #0d2038;
+    --grid-minor: rgba(94, 178, 255, 0.10);
+    --grid-major: rgba(94, 178, 255, 0.22);
+    --floor-line: rgba(110, 200, 255, 0.16);
+    --frame-line: rgba(125, 205, 255, 0.42);
+    --tech: #8fd8ff;
+    --tech-dim: rgba(143, 216, 255, 0.62);
+    --ghost: rgba(130, 210, 255, 0.45);
+    --label-bg: rgba(10, 26, 46, 0.93);
+    --label-border: #4cc3ff;
+    --label-text: #eaf7ff;
+    --accent: #ffb347;
+    --accent-ink: #23160a;
+    --accent-2: #4cc3ff;
+    --cat-ink: #26180f;
+    --panel: rgba(12, 28, 49, 0.92);
+    --panel-solid: #0e223c;
+    --panel-border: rgba(105, 195, 255, 0.20);
+    --btn-bg: rgba(255, 255, 255, 0.045);
+    --btn-hover: rgba(105, 195, 255, 0.12);
+    --row-hover: rgba(105, 195, 255, 0.09);
+    --row-active: rgba(255, 179, 71, 0.13);
+    --track: rgba(130, 200, 255, 0.18);
+    --thumb-bg: #0e223c;
+    --text: #e6f4ff;
+    --muted: #8fb4d4;
+    --shadow: rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+  body[data-theme="paper"] {
+    --bg: #ebe5d8;
+    --sheet-bg: #f7f2e7;
+    --grid-minor: rgba(43, 74, 111, 0.07);
+    --grid-major: rgba(43, 74, 111, 0.15);
+    --floor-line: rgba(43, 74, 111, 0.18);
+    --frame-line: rgba(30, 50, 80, 0.58);
+    --tech: #2b4a6f;
+    --tech-dim: rgba(43, 74, 111, 0.72);
+    --ghost: rgba(43, 74, 111, 0.38);
+    --label-bg: rgba(255, 252, 244, 0.96);
+    --label-border: #2b4a6f;
+    --label-text: #1c2f45;
+    --accent: #e0533d;
+    --accent-ink: #ffffff;
+    --accent-2: #2b6cb0;
+    --cat-ink: #2b1b12;
+    --panel: rgba(250, 247, 239, 0.94);
+    --panel-solid: #faf7ef;
+    --panel-border: rgba(43, 74, 111, 0.18);
+    --btn-bg: rgba(43, 74, 111, 0.05);
+    --btn-hover: rgba(43, 74, 111, 0.10);
+    --row-hover: rgba(43, 74, 111, 0.07);
+    --row-active: rgba(224, 83, 61, 0.10);
+    --track: rgba(43, 74, 111, 0.18);
+    --thumb-bg: #fffdf8;
+    --text: #1d2d3f;
+    --muted: #5b6f85;
+    --shadow: rgba(30, 40, 60, 0.18);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  button { font-family: inherit; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Topbar ───────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    z-index: 30;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-badge {
+    width: 38px; height: 38px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: rgba(255, 179, 71, 0.12);
+    border: 1px solid var(--panel-border);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: background .14s, border-color .14s, transform .1s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .btn:hover { background: var(--btn-hover); border-color: var(--accent-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn-icon { padding: 7px 9px; }
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-accent:hover { background: var(--accent); filter: brightness(1.08); border-color: var(--accent); }
+  .btn-on {
+    background: rgba(255, 179, 71, 0.15);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    background: var(--btn-bg);
+  }
+
+  /* ── Workspace ────────────────────────────────── */
+  .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+  .stage {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    cursor: grab;
+    background: var(--sheet-bg);
+  }
+  .stage.dragging { cursor: grabbing; }
+  #scene { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .part { transition: opacity .18s ease; }
+  .part.is-dim { opacity: .40; }
+
+  /* ── Sidebar / BOM ────────────────────────────── */
+  .sidebar {
+    width: 332px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-left: 1px solid var(--panel-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+    backdrop-filter: blur(12px);
+  }
+  .info-card {
+    padding: 13px 14px 12px;
+    border-bottom: 1px solid var(--panel-border);
+    min-height: 176px;
+    flex-shrink: 0;
+  }
+  .ic-top { display: flex; align-items: flex-start; gap: 10px; }
+  .ic-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    flex-shrink: 0;
+  }
+  .ic-num-neutral { background: rgba(140, 200, 255, 0.14); color: var(--accent-2); border: 1px solid var(--panel-border); }
+  body[data-theme="paper"] .ic-num-neutral { background: rgba(43, 74, 111, 0.08); }
+  .ic-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+  .ic-code { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .ic-close {
+    margin-left: auto;
+    border: none; background: none; color: var(--muted);
+    cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: 5px;
+  }
+  .ic-close:hover { color: var(--accent); background: var(--btn-hover); }
+  .ic-desc { margin: 9px 0 8px; font-size: 12px; line-height: 1.44; color: var(--text); opacity: .92; }
+  .ic-specs {
+    display: flex; flex-wrap: wrap; gap: 5px 12px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-bottom: 8px;
+  }
+  .ic-specs b { color: var(--text); font-weight: 600; }
+  .ic-note {
+    font-family: var(--font-mono); font-size: 10.5px; line-height: 1.4;
+    padding: 6px 9px; border-left: 3px solid var(--accent);
+    background: var(--btn-bg); border-radius: 0 6px 6px 0; color: var(--muted);
+  }
+  .ic-note b { color: var(--text); }
+  .stats { margin-top: 10px; display: grid; gap: 7px; }
+  .stat-row { display: grid; grid-template-columns: 1fr auto; font-size: 11px; gap: 4px; }
+  .stat-row span:first-child { color: var(--muted); }
+  .stat-val { font-family: var(--font-mono); font-weight: 600; font-size: 11px; }
+  .bar { grid-column: 1 / -1; height: 4px; background: var(--track); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  .ic-hint { margin-top: 10px; font-size: 10.5px; color: var(--muted); font-family: var(--font-mono); line-height: 1.4; }
+
+  .bom-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px 6px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+  .bom-count { color: var(--accent); }
+  .bom-list { flex: 1; overflow-y: auto; padding: 3px 9px 12px; scrollbar-width: thin; scrollbar-color: var(--panel-border) transparent; }
+  .bom-row {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    align-items: center;
+    gap: 9px;
+    padding: 6.5px 7px;
+    border-radius: 9px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background .12s, border-color .12s;
+    user-select: none;
+  }
+  .bom-row:hover { background: var(--row-hover); }
+  .bom-row.is-active { background: var(--row-active); border-color: var(--accent); }
+  .r-num {
+    font-family: var(--font-mono); font-weight: 700; font-size: 11px;
+    width: 28px; height: 24px; display: grid; place-items: center;
+    border-radius: 6px; border: 1px solid var(--panel-border); color: var(--muted);
+  }
+  .bom-row.is-active .r-num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .r-title { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+  .r-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.45); box-shadow: 0 0 0 1px var(--panel-border); margin-right: 2px; }
+
+  /* ── Bottom control dock ──────────────────────── */
+  .dock {
+    background: var(--panel);
+    border-top: 1px solid var(--panel-border);
+    padding: 9px 16px 10px;
+    z-index: 30;
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dock-sep { width: 1px; align-self: stretch; min-height: 26px; background: var(--panel-border); margin: 0 3px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .ctrl label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ctrl output { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; min-width: 42px; text-align: right; }
+  .ctrl-grow { flex: 1; min-width: 160px; max-width: 560px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), var(--track) var(--fill, 50%), var(--track) 100%);
+    cursor: pointer;
+    margin: 8px 0;
+    flex: 1;
+    min-width: 70px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    background: var(--thumb-bg);
+    border: 3px solid var(--accent);
+    box-shadow: 0 1px 5px var(--shadow);
+    cursor: grab;
+    transition: transform .12s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--thumb-bg);
+    border: 3px solid var(--accent);
+    box-shadow: 0 1px 5px var(--shadow);
+    cursor: grab;
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 99px;
+    border: 1px solid var(--panel-border); background: var(--btn-bg);
+    color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all .14s; white-space: nowrap; user-select: none;
+  }
+  .chip::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--track); transition: background .14s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent-2); }
+  .chip.on { color: var(--text); border-color: var(--accent); background: rgba(255, 179, 71, 0.09); }
+  .chip.on::before { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  /* ── Floating bits ────────────────────────────── */
+  .hint-pill {
+    position: absolute;
+    left: 50%; top: 10px; transform: translateX(-50%);
+    padding: 5px 12px; border-radius: 99px;
+    background: var(--label-bg); border: 1px solid var(--panel-border);
+    color: var(--muted); font-family: var(--font-mono); font-size: 10px;
+    pointer-events: none; white-space: nowrap; z-index: 10;
+    transition: opacity .6s;
+    box-shadow: 0 4px 18px var(--shadow);
+  }
+  .tooltip {
+    position: fixed; z-index: 90; pointer-events: none;
+    padding: 7px 10px; border-radius: 8px;
+    background: var(--label-bg); color: var(--label-text);
+    border: 1px solid var(--accent); box-shadow: 0 6px 22px var(--shadow);
+    font-size: 12px; max-width: 250px;
+  }
+  .tooltip .tt-code { font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 700; }
+  .tooltip .tt-name { font-weight: 700; margin-top: 2px; }
+  .tooltip .tt-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  .toast {
+    position: fixed; left: 50%; top: 68px; transform: translateX(-50%) translateY(-12px);
+    background: var(--panel-solid); color: var(--text);
+    border: 1px solid var(--accent); border-radius: 10px;
+    padding: 9px 16px; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 10px 30px var(--shadow);
+    opacity: 0; pointer-events: none; transition: all .25s; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 150;
+    background: rgba(5, 12, 24, 0.58); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal {
+    width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
+    background: var(--panel-solid); color: var(--text);
+    border: 1px solid var(--accent); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 24px 70px rgba(0,0,0,.5);
+  }
+  .modal h2 { margin: 0 0 4px; font-size: 19px; }
+  .modal .m-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 20px; margin-bottom: 16px; }
+  .help-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; border-bottom: 1px dashed var(--panel-border); padding-bottom: 6px; }
+  .help-sec { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 12px 0 8px; }
+  .modal p { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 6px 0; }
+  .m-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  @media (max-width: 1120px) {
+    .sidebar { width: 290px; }
+    .brand-sub .hide-md { display: none; }
+  }
+  @media (max-width: 860px) {
+    body { overflow: auto; height: auto; min-height: 100dvh; }
+    .topbar { padding: 8px 10px; }
+    .brand h1 { font-size: 12.5px; }
+    .brand-sub { font-size: 9px; }
+    .btn .hide-sm { display: none; }
+    .workspace { flex-direction: column; }
+    .stage { flex: none; height: 60vh; min-height: 400px; }
+    .sidebar { width: 100%; border-left: none; border-top: 1px solid var(--panel-border); }
+    .info-card { min-height: 0; }
+    .bom-list { max-height: 260px; }
+    .dock { position: sticky; bottom: 0; }
+    .help-grid { grid-template-columns: 1fr; }
+    .hint-pill { display: none; }
+    .dock { padding: 7px 10px 8px; gap: 5px; }
+    .dock-row:nth-child(2) { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+    .dock-row:nth-child(2)::-webkit-scrollbar { display: none; }
+    .dock-row:nth-child(2) > * { flex-shrink: 0; }
+    .dock-sep { display: none; }
+  }
+</style>
+</head>
+<body data-theme="blueprint">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+        <path d="M14 29 L11 10 L26 19 Q32 17 38 19 L53 10 L50 29 Q55 37 51 45 Q45 53 32 53 Q19 53 13 45 Q9 37 14 29Z" fill="#f79433" stroke="var(--cat-ink)" stroke-width="3.5"/>
+        <circle cx="24" cy="34" r="3.5" fill="#26180f"/><circle cx="40" cy="34" r="3.5" fill="#26180f"/>
+        <path d="M29 41 Q32 44 35 41" fill="none" stroke="#26180f" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Кот обыкновенный</h1>
+      <div class="brand-sub">КОТ.00.00.00 СБ · CAT EXPLODED VIEW <span class="hide-md">· ИНТЕРАКТИВНАЯ СБОРОЧНАЯ СХЕМА</span></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnPet" title="Почесать за ухом (звук!)">🐾 <span class="hide-sm">Погладить</span></button>
+    <button class="btn" id="btnTheme" title="Переключить фон: синька / бумага (B)">◐ <span class="hide-sm" id="themeLabel">Бумага</span></button>
+    <button class="btn btn-icon" id="btnSound" title="Включить/выключить звуки">🔊</button>
+    <button class="btn btn-icon" id="btnShare" title="Скопировать ссылку на текущий вид">🔗</button>
+    <button class="btn" id="btnPng" title="Скачать текущий чертёж в высоком разрешении">⬇ <span class="hide-sm">PNG</span></button>
+    <button class="btn btn-icon" id="btnSvg" title="Скачать векторный SVG">SVG</button>
+    <button class="btn btn-icon" id="btnHelp" title="Справка и горячие клавиши (?)">?</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="stage" id="stage" aria-label="Чертёж кота">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="gFur" cx="35%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="#ffba63"/>
+          <stop offset="52%" stop-color="#f79433"/>
+          <stop offset="100%" stop-color="#dc711e"/>
+        </radialGradient>
+        <radialGradient id="gCream" cx="38%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="#fffdf7"/>
+          <stop offset="60%" stop-color="#fdf0d9"/>
+          <stop offset="100%" stop-color="#efd2ac"/>
+        </radialGradient>
+        <radialGradient id="gPink" cx="40%" cy="35%" r="75%">
+          <stop offset="0%" stop-color="#ffd3e0"/>
+          <stop offset="100%" stop-color="#ff9eb9"/>
+        </radialGradient>
+        <radialGradient id="gRed" cx="35%" cy="28%" r="80%">
+          <stop offset="0%" stop-color="#ff7b7b"/>
+          <stop offset="55%" stop-color="#e53e4d"/>
+          <stop offset="100%" stop-color="#b31c32"/>
+        </radialGradient>
+        <radialGradient id="gGold" cx="34%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="#fff8cc"/>
+          <stop offset="45%" stop-color="#f8c538"/>
+          <stop offset="100%" stop-color="#c98312"/>
+        </radialGradient>
+        <radialGradient id="gSteel" cx="35%" cy="28%" r="80%">
+          <stop offset="0%" stop-color="#f2f8ff"/>
+          <stop offset="55%" stop-color="#a7bed4"/>
+          <stop offset="100%" stop-color="#5e7691"/>
+        </radialGradient>
+        <radialGradient id="gEye" cx="42%" cy="36%" r="70%">
+          <stop offset="0%" stop-color="#d8ff8c"/>
+          <stop offset="48%" stop-color="#78d65c"/>
+          <stop offset="100%" stop-color="#2c8b43"/>
+        </radialGradient>
+        <linearGradient id="gHeart" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff9bb8"/>
+          <stop offset="50%" stop-color="#ff4f80"/>
+          <stop offset="100%" stop-color="#d61c53"/>
+        </linearGradient>
+        <radialGradient id="gGlowPink" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff5d8f" stop-opacity="0.55"/>
+          <stop offset="50%" stop-color="#ff5d8f" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ff5d8f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gFloorShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="crossPat" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 14 11.8 V 16.2 M 11.8 14 H 16.2" stroke="var(--grid-minor)" stroke-width="1" fill="none"/>
+        </pattern>
+      </defs>
+      <g id="bgLayer"></g>
+      <g id="floorLayer"></g>
+      <g id="ghostLayer" style="pointer-events:none"></g>
+      <g id="guidesLayer" style="pointer-events:none"></g>
+      <g id="dimLayer" style="pointer-events:none"></g>
+      <g id="haloLayer" style="pointer-events:none"></g>
+      <g id="partsLayer"></g>
+      <g id="leadersLayer" style="pointer-events:none"></g>
+      <g id="fxLayer" style="pointer-events:none"></g>
+      <g id="sheetTopLayer" style="pointer-events:none"></g>
+    </svg>
+    <div class="hint-pill" id="hintPill">ЛКМ — вращать · колесо — масштаб · клик по детали — описание · Space — собрать/разобрать</div>
+  </section>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="info-card" id="infoCard"></div>
+    <div class="bom-head">
+      <span>Спецификация</span>
+      <span><span class="bom-count">13</span> поз.</span>
+    </div>
+    <div class="bom-list" id="bomList"></div>
+  </aside>
+</main>
+
+<footer class="dock">
+  <div class="dock-row">
+    <button class="btn" id="btnAssemble" title="Полностью собрать кота (Space)">⇤ <span class="hide-sm">Собрать</span></button>
+    <button class="btn btn-accent" id="btnBoom" title="Безопасный разбор кота с эффектом взрыва (E)">💥 <span class="hide-sm">Взорвать</span></button>
+    <div class="ctrl ctrl-grow">
+      <label for="rngExplode">Разборка</label>
+      <input type="range" id="rngExplode" min="0" max="100" step="0.5" value="78">
+      <output id="outExplode">78%</output>
+    </div>
+    <button class="btn" id="btnFullExplode" title="Разобрать на 100%">Разобрать ⇥</button>
+  </div>
+  <div class="dock-row">
+    <div class="ctrl" style="min-width:200px; flex:1; max-width:300px;">
+      <label for="rngAzim">Поворот</label>
+      <input type="range" id="rngAzim" min="-180" max="180" step="0.5" value="-28">
+      <output id="outAzim">−28°</output>
+    </div>
+    <button class="chip" id="chipAuto" title="Автоматическое вращение (A)">Авто</button>
+    <div class="ctrl" style="min-width:170px; flex:0.8; max-width:250px;">
+      <label for="rngElev">Наклон</label>
+      <input type="range" id="rngElev" min="-16" max="65" step="0.5" value="18">
+      <output id="outElev">18°</output>
+    </div>
+    <div class="ctrl" style="min-width:150px; flex:0.7; max-width:220px;">
+      <label for="rngZoom">Масштаб</label>
+      <input type="range" id="rngZoom" min="55" max="190" step="1" value="100">
+      <output id="outZoom">100%</output>
+    </div>
+    <div class="dock-sep"></div>
+    <button class="chip on" id="chipLabels" title="Показать/скрыть номера и выноски (L)">Выноски</button>
+    <button class="chip on" id="chipNames" title="Показать/скрыть короткие названия рядом с номерами">Названия</button>
+    <button class="chip on" id="chipGuides" title="Осевые линии сборки (G)">Оси сборки</button>
+    <button class="chip on" id="chipGhost" title="Штрихпунктирный контур кота в сборе">Контур</button>
+    <button class="chip on" id="chipDims" title="Габаритный размер">Размеры</button>
+    <button class="btn btn-icon" id="btnReset" title="Сбросить вид и масштаб (R)">⟲</button>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" hidden></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Инструкция по обращению с котом</h2>
+    <div class="m-sub">КОТ.00.00.00 СБ · РУКОВОДСТВО ПО СБОРКЕ И ЭКСПЛУАТАЦИИ</div>
+    <div class="help-sec">Мышь и касания</div>
+    <p>• <b>Перетаскивание ЛКМ</b> — вращение кота в 3D (вокруг вертикали и с наклоном).</p>
+    <p>• <b>Колесо мыши</b> — масштаб. <b>ПКМ или Shift + ЛКМ</b> — сдвиг листа. <b>Двойной клик</b> — сброс вида.</p>
+    <p>• <b>Наведение</b> на деталь или строку спецификации подсвечивает узел; <b>клик</b> — закрепляет карточку.</p>
+    <div class="help-sec">Горячие клавиши</div>
+    <div class="help-grid">
+      <div class="help-item"><span>Собрать / разобрать</span><span class="kbd">Space</span></div>
+      <div class="help-item"><span>Безопасный взрыв</span><span class="kbd">E</span></div>
+      <div class="help-item"><span>Сброс вида</span><span class="kbd">R</span></div>
+      <div class="help-item"><span>Выноски / названия</span><span><span class="kbd">L</span> <span class="kbd">N</span></span></div>
+      <div class="help-item"><span>Линии сборки</span><span class="kbd">G</span></div>
+      <div class="help-item"><span>Авто-поворот</span><span class="kbd">A</span></div>
+      <div class="help-item"><span>Смена темы (синька/бумага)</span><span class="kbd">B</span></div>
+      <div class="help-item"><span>Поворот стрелками</span><span class="kbd">← ↑ ↓ →</span></div>
+    </div>
+    <div class="help-sec">Примечания конструктора</div>
+    <p>Ни один кот при разработке этой схемы не пострадал — схема строго нематериальная. Пурр-реактор работает на почесываниях за ухом (кнопка «Погладить» со звуком). При сборке сначала утопите пурр-реактор в корпус, затем надевайте головной модуль.</p>
+    <div class="m-actions">
+      <button class="btn btn-accent" id="btnPetFromHelp">Погладить и закрыть</button>
+      <button class="btn" id="btnCloseHelp">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ════════════════════════════════════════════════════════════════
+  //  Математика: ортографическая 3D-камера, эллипсоиды, сплайны
+  // ════════════════════════════════════════════════════════════════
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const f1 = n => Math.round(n * 10) / 10;
+  const f2 = n => Math.round(n * 100) / 100;
+
+
+  const cam = { R: [1,0,0], U: [0,1,0], F: [0,0,1] };
+  function updateCameraBasis(azim, elev) {
+    const ct = Math.cos(azim), st = Math.sin(azim);
+    const cp = Math.cos(elev), sp = Math.sin(elev);
+    cam.R = [ct, 0, -st];
+    cam.U = [-st * sp, cp, -ct * sp];
+    cam.F = [st * cp, sp, ct * cp];
+  }
+
+  const view = { W: 1200, H: 800, scale: 60, cx: 600, cy: 400, goalScale: 60, goalCx: 600, goalCy: 400 };
+
+  // Проекция точки из пространства кота в экранные px
+  function projCat(x, y, z) {
+    const xr = x * cam.R[0] + y * cam.R[1] + z * cam.R[2];
+    const yu = x * cam.U[0] + y * cam.U[1] + z * cam.U[2];
+    const zd = x * cam.F[0] + y * cam.F[1] + z * cam.F[2];
+    return { x: view.cx + xr * view.scale, y: view.cy - yu * view.scale, d: zd };
+  }
+  // Единичная проекция (для расчёта автокадрирования): y вниз
+  function unitProj(x, y, z) {
+    return {
+      x: x * cam.R[0] + y * cam.R[1] + z * cam.R[2],
+      y: -(x * cam.U[0] + y * cam.U[1] + z * cam.U[2]),
+      d: x * cam.F[0] + y * cam.F[1] + z * cam.F[2]
+    };
+  }
+
+  // Вектор из локального в пространство кота
+  function localDirToCat(B, lx, ly, lz) {
+    return [
+      lx * B[0][0] + ly * B[1][0] + lz * B[2][0],
+      lx * B[0][1] + ly * B[1][1] + lz * B[2][1],
+      lx * B[0][2] + ly * B[1][2] + lz * B[2][2]
+    ];
+  }
+
+  // Точный эллипс по образу окружности под линейным отображением (колонки u и v)
+  function ellipseFromBasis(ux, uy, vx, vy) {
+    const a = ux * ux + vx * vx;
+    const b = ux * uy + vx * vy;
+    const c = uy * uy + vy * vy;
+    const mean = (a + c) * 0.5;
+    const q = Math.hypot((a - c) * 0.5, b);
+    const rx = Math.sqrt(Math.max(0, mean + q));
+    const ry = Math.sqrt(Math.max(0.0001, mean - q));
+    const deg = 0.5 * Math.atan2(2 * b, a - c) / DEG;
+    return { rx, ry, deg };
+  }
+
+  function smoothOpenPath(pts) {
+    const n = pts.length;
+    if (!n) return '';
+    if (n === 1) return `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+    let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
+      const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+      d += `C${f1(c1x)} ${f1(c1y)} ${f1(c2x)} ${f1(c2y)} ${f1(p2.x)} ${f1(p2.y)}`;
+    }
+    return d;
+  }
+
+  function smoothClosedPath(pts) {
+    const n = pts.length;
+    if (n < 3) return '';
+    let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+      d += `C${f1(c1x)} ${f1(c1y)} ${f1(c2x)} ${f1(c2y)} ${f1(p2.x)} ${f1(p2.y)}`;
+    }
+    return d + 'Z';
+  }
+
+  function polyRound(pts, fracs, closed = true) {
+    const n = pts.length;
+    if (!closed) {
+      if (n < 3) return 'M' + pts.map(p => `${f1(p.x)} ${f1(p.y)}`).join(' L');
+      let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
+      for (let i = 1; i < n - 1; i++) {
+        const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+        const d1 = Math.hypot(p0.x - p1.x, p0.y - p1.y) || 1;
+        const d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+        const tr = Math.min(d1 * (fracs[i] ?? 0.2), d2 * (fracs[i] ?? 0.2), d1 * 0.5, d2 * 0.5);
+        const ex = p1.x + (p0.x - p1.x) / d1 * tr, ey = p1.y + (p0.y - p1.y) / d1 * tr;
+        const xx = p1.x + (p2.x - p1.x) / d2 * tr, xy = p1.y + (p2.y - p1.y) / d2 * tr;
+        d += `L${f1(ex)} ${f1(ey)}Q${f1(p1.x)} ${f1(p1.y)} ${f1(xx)} ${f1(xy)}`;
+      }
+      return d + `L${f1(pts[n - 1].x)} ${f1(pts[n - 1].y)}`;
+    }
+    const E = [], X = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      const d1 = Math.hypot(p0.x - p1.x, p0.y - p1.y) || 1;
+      const d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      const fr = fracs[i] ?? 0.2;
+      const tr = Math.min(d1 * fr, d2 * fr, d1 * 0.5, d2 * 0.5);
+      E.push({ x: p1.x + (p0.x - p1.x) / d1 * tr, y: p1.y + (p0.y - p1.y) / d1 * tr });
+      X.push({ x: p1.x + (p2.x - p1.x) / d2 * tr, y: p1.y + (p2.y - p1.y) / d2 * tr });
+    }
+    let d = `M${f1(X[0].x)} ${f1(X[0].y)}`;
+    for (let i = 1; i <= n; i++) {
+      const idx = i % n;
+      d += `L${f1(E[idx].x)} ${f1(E[idx].y)}Q${f1(pts[idx].x)} ${f1(pts[idx].y)} ${f1(X[idx].x)} ${f1(X[idx].y)}`;
+    }
+    return d + 'Z';
+  }
+
+  function catmullSample(pts, radii, samples) {
+    const out = [];
+    const segs = pts.length - 1;
+    for (let s = 0; s <= samples; s++) {
+      const u = s / samples * segs;
+      const i = Math.min(segs - 1, Math.floor(u));
+      const t = u - i;
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(segs, i + 2)];
+      const t2 = t * t, t3 = t2 * t;
+      const cr = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push({
+        x: cr(p0[0], p1[0], p2[0], p3[0]),
+        y: cr(p0[1], p1[1], p2[1], p3[1]),
+        z: cr(p0[2], p1[2], p2[2], p3[2]),
+        r: cr(radii[Math.max(0, i - 1)], radii[i], radii[i + 1], radii[Math.min(radii.length - 1, i + 2)])
+      });
+    }
+    return out;
+  }
+
+  function norm3(v) {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+  function cross3(a, b) {
+    return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+  }
+  function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+  // Точка поверхности эллипсоида радиусов R в направлении d из центра
+  function ellSurf(R, d) {
+    const k = Math.hypot(d[0]/R[0], d[1]/R[1], d[2]/R[2]) || 1;
+    return [d[0]/k, d[1]/k, d[2]/k];
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Спецификация деталей и их геометрия
+  // ════════════════════════════════════════════════════════════════
+  const FUR = 'url(#gFur)', CREAM = 'url(#gCream)';
+  const STRIPE = '#c45a17';
+  const INK = 'var(--cat-ink)';
+  const CAT_RGB_STROKE = '#2b1b12';
+  const TAIL_CAT_POINTS = [[1.05,-0.85,-0.65],[1.80,-0.94,-1.05],[2.58,-0.68,-1.30],[3.12,0.04,-1.32],[3.16,0.80,-1.16],[2.84,1.36,-0.96]];
+  const HEAD_R = [1.38, 1.22, 1.18];
+  const HEAD_BASE = [0, 2.05, 0.22];
+  const follicleDirs = s => [[s*0.52, -0.19, 0.95], [s*0.55, -0.28, 0.95], [s*0.50, -0.37, 0.95]];
+  function whiskerBaseCat(s) {
+    const p = ellSurf(HEAD_R, [s*0.55, -0.28, 0.95]);
+    return [HEAD_BASE[0] + p[0], HEAD_BASE[1] + p[1], HEAD_BASE[2] + p[2]];
+  }
+
+  const PARTS = [
+    {
+      id: 'earL', num: '01', code: 'КОТ-01-УЛ', name: 'Ухо левое', short: 'Ухо левое',
+      mass: '0.04 кг', mat: 'шерсть, хрящ', cat: 'Приёмник', color: '#f79433',
+      base: [-0.90, 2.96, 0.18], dir: [-1.85, 3.20, -0.05], guide: [0, -0.05, 0.06], shadowR: 0.55,
+      desc: 'Направленная антенна сверхчувствительного приёма. Разворачивается на 270° независимо от владельца и крутится даже во сне.',
+      note: 'на верхний левый посадочный конус. Розовой стороной вперёд.',
+      bounds: [[-0.6,-0.3,0.2],[0.65,-0.3,0.1],[0.26,1.15,0],[-0.5,-0.2,-0.35],[0.5,-0.2,-0.35],[0.24,1.05,-0.4]],
+      draw(A) { drawEar(A, -1); }
+    },
+    {
+      id: 'earR', num: '02', code: 'КОТ-02-УП', name: 'Ухо правое', short: 'Ухо правое',
+      mass: '0.04 кг', mat: 'шерсть, хрящ', cat: 'Приёмник', color: '#f79433',
+      base: [0.90, 2.96, 0.18], dir: [1.85, 3.20, -0.05], guide: [0, -0.05, 0.06], shadowR: 0.55,
+      desc: 'Дублирующий канал связи. Надёжно фильтрует «кыш», «не на стол» и «иди сюда», зато улавливает шелест пачки корма за 60 метров.',
+      note: 'зеркально поз. 01. Допуск перекоса — по настроению.',
+      bounds: [[-0.65,-0.3,0.1],[0.6,-0.3,0.2],[-0.26,1.15,0],[-0.5,-0.2,-0.35],[0.5,-0.2,-0.35],[-0.24,1.05,-0.4]],
+      draw(A) { drawEar(A, 1); }
+    },
+    {
+      id: 'whiskL', num: '03', code: 'КОТ-03-ВЛ', name: 'Вибриссы левые (усы)', short: 'Усы левые',
+      mass: '0.002 кг', mat: 'кератин «А»', cat: 'Датчик', color: '#fff4e2',
+      base: whiskerBaseCat(-1), dir: [-2.05, -0.35, 0.75], guide: [0, 0, 0], shadowR: 0.55,
+      desc: 'Комплект из 3 тактильных измерителей ширины прохода. Точно определяют, пролезет ли кот в коробку (нет — но кот попробует).',
+      note: 'только в штатные лунки подушечек у носа. Не подрезать!',
+      bounds: [[0.05,0.1,0],[-1.4,0.38,-0.5],[-1.5,0.1,-0.46],[-1.35,-0.25,-0.42],[0.05,-0.12,0]],
+      draw(A) { drawWhiskers(A, -1); }
+    },
+    {
+      id: 'whiskR', num: '04', code: 'КОТ-04-ВП', name: 'Вибриссы правые (усы)', short: 'Усы правые',
+      mass: '0.002 кг', mat: 'кератин «А»', cat: 'Датчик', color: '#fff4e2',
+      base: whiskerBaseCat(1), dir: [2.05, -0.35, 0.75], guide: [0, 0, 0], shadowR: 0.55,
+      desc: 'Правый канал навигации в темноте и в трёхчасовом ночном коридоре. Калибруется по боковой стенке дивана.',
+      note: 'только в штатные лунки подушечек у носа. Работает в паре с поз. 03.',
+      bounds: [[-0.05,0.1,0],[1.4,0.38,-0.5],[1.5,0.1,-0.46],[1.35,-0.25,-0.42],[-0.05,-0.12,0]],
+      draw(A) { drawWhiskers(A, 1); }
+    },
+    {
+      id: 'head', num: '05', code: 'КОТ-05-ГМ', name: 'Головной модуль «Морда»', short: 'Голова',
+      mass: '0.62 кг', mat: 'морда, шерсть', cat: 'Вычислитель', color: '#f79433',
+      base: [0, 2.05, 0.22], dir: [0, 2.25, 0.25], guide: [0, -1.12, 0], shadowR: 1.25, R: [1.38, 1.22, 1.18],
+      desc: 'Центральный процессор «МЯУ-1» с двухъядерными зрачками и блоком решений «почему бы и нет». Охлаждение пассивное, лежачее.',
+      note: 'надеть сверху на шейный фланец поверх ошейника.',
+      bounds: [[-1.38,0,0],[1.38,0,0],[0,1.24,0],[0,-1.24,0],[0,0,1.2],[0,0,-1.2]],
+      draw(A) { drawHead(A); }
+    },
+    {
+      id: 'collar', num: '06', code: 'КОТ-06-ОШ', name: 'Ошейник с бубенчиком', short: 'Ошейник',
+      mass: '0.03 кг', mat: 'нейлон, латунь', cat: 'Маяк', color: '#e53e4d',
+      base: [0, 1.08, 0.12], dir: [0, 1.15, 0.10], guide: [0, 0, 0], shadowR: 0.95,
+      desc: 'Акустический маяк позиционирования. Бубенчик звенит исключительно тогда, когда кот сам согласен на обнаружение.',
+      note: 'затянуть так, чтобы свободно проходил палец (и только палец).',
+      bounds: [[-1.05,0,0],[1.05,0,0],[0,0.2,0],[0,-0.62,1.1],[0,0,-0.95],[0,0,1.1]],
+      draw(A) { drawCollar(A); }
+    },
+    {
+      id: 'body', num: '07', code: 'КОТ-07-ТЛ', name: 'Туловище (корпус, база)', short: 'Туловище',
+      mass: '2.40 кг', mat: 'мех, пух, тепло', cat: 'База А', color: '#f28c28',
+      base: [0, -0.05, 0], dir: [0, 0, 0], guide: [0, 0, 0], shadowR: 1.3, R: [1.32, 1.42, 1.15], isDatum: true,
+      desc: 'Несущий баллон с шерстяной теплоизоляцией. Вмещает пурр-реактор (поз. 08) и крепления под четыре опоры. Базовая деталь сборки.',
+      note: 'База А. Устанавливается на горизонтальную поверхность (в идеале — на ноутбук).',
+      bounds: [[-1.32,0,0],[1.32,0,0],[0,1.43,0],[0,-1.43,0],[0,0,1.16],[0,0,-1.16]],
+      draw(A) { drawBody(A); }
+    },
+    {
+      id: 'reactor', num: '08', code: 'КОТ-08-ПР', name: 'Пурр-реактор (сердце)', short: 'Пурр-реактор',
+      mass: '0.18 кг', mat: 'сердце, сплав «Мяу»', cat: 'Энергия', color: '#ff5d8f',
+      base: [0, 0.05, 0.25], dir: [0, -0.05, 3.35], guide: [0, 0, 0], shadowR: 0.65,
+      desc: 'Сердце кота в металлической обечайке. Вырабатывает вибрации 26 Гц. Топливо — почесывания за ухом и солнечные пятна на полу.',
+      note: 'утопить в грудную нишу через смотровой люк. Проверить ЭКГ.',
+      bounds: [[-0.78,0,0],[0.78,0,0],[0,-0.7,0],[0,0.7,0],[0,0,0.3],[0,0,-0.2]],
+      draw(A) {
+        const alpha = smoothstep(0.025, 0.17, A.t);
+        if (alpha < 0.01 || A.ghost) return;
+        const s = A.scale;
+        const c = A.P(0, 0, 0);
+        A.raw(`<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(1.05 * s)}" fill="url(#gGlowPink)" opacity="${f2(alpha)}"/>`, -2, c.d);
+
+        // Ребра охлаждения
+        for (const side of [-1, 1]) {
+          for (const yy of [-0.24, 0, 0.24]) {
+            A.ell([side * 0.68, yy, -0.02], [0.10, 0.052, 0.15], { fill: 'url(#gGold)', sw: 1.8, opacity: alpha });
+          }
+        }
+        // Обечайка и камера
+        A.ell([0, 0, -0.02], [0.65, 0.65, 0.18], { grad: 'url(#gSteel)', sw: 2.5, opacity: alpha, bias: 0 });
+        A.ell([0, 0, 0.10], [0.52, 0.52, 0.12], { fill: '#1d2c3d', stroke: '#0e1722', sw: 2, opacity: alpha, bias: 0.8 });
+
+        // Болты по ободку (поворачиваются вместе с ходом разборки)
+        const ang0 = A.t * 5.2;
+        for (let i = 0; i < 6; i++) {
+          const a = ang0 + i * Math.PI / 3;
+          A.ell([Math.cos(a) * 0.585, Math.sin(a) * 0.585, 0.14], [0.038, 0.038, 0.03], { fill: '#f0f7ff', stroke: '#263647', sw: 1.2, opacity: alpha, bias: 1.2 });
+        }
+
+        // Сердце с ЭКГ поверх камеры
+        A.custom((cx, cy, depth) => {
+          const u = 0.62 * s;
+          const x = cx, y = cy - 0.02 * s;
+          const heartD = `M${f1(x)} ${f1(y + 0.52*u)}C${f1(x - 1.1*u)} ${f1(y - 0.12*u)} ${f1(x - 0.62*u)} ${f1(y - 0.92*u)} ${f1(x)} ${f1(y - 0.42*u)}C${f1(x + 0.62*u)} ${f1(y - 0.92*u)} ${f1(x + 1.1*u)} ${f1(y - 0.12*u)} ${f1(x)} ${f1(y + 0.52*u)}Z`;
+          let h = `<path d="${heartD}" fill="url(#gHeart)" stroke="#4d0f24" stroke-width="2.4" stroke-linejoin="round" opacity="${f2(alpha)}"/>`;
+          h += `<ellipse cx="${f1(x - 0.38*u)}" cy="${f1(y - 0.36*u)}" rx="${f1(0.17*u)}" ry="${f1(0.10*u)}" transform="rotate(-32 ${f1(x - 0.38*u)} ${f1(y - 0.36*u)})" fill="#ffffff" opacity="${f2(0.72*alpha)}"/>`;
+          // ЭКГ-линия
+          const lw = u * 1.25, ly = y + 0.03 * u;
+          const ecg = `M${f1(x - lw)} ${f1(ly)} L${f1(x - lw*0.42)} ${f1(ly)} L${f1(x - lw*0.28)} ${f1(ly - u*0.14)} L${f1(x - lw*0.14)} ${f1(ly + u*0.12)} L${f1(x + lw*0.02)} ${f1(ly - u*0.42)} L${f1(x + lw*0.18)} ${f1(ly + u*0.24)} L${f1(x + lw*0.32)} ${f1(ly)} L${f1(x + lw)} ${f1(ly)}`;
+          h += `<path d="${ecg}" fill="none" stroke="#ffe3ec" stroke-width="${f1(Math.max(1.6, s*0.032))}" stroke-linecap="round" stroke-linejoin="round" opacity="${f2(0.95*alpha)}"/>`;
+          return h;
+        }, 2, [0, 0, 0.24], alpha);
+      }
+    },
+    {
+      id: 'pawFL', num: '09', code: 'КОТ-09-ЛПЛ', name: 'Лапа передняя левая', short: 'Лапа пер. Л',
+      mass: '0.14 кг', mat: 'мех, подушечки', cat: 'Опора', color: '#fff4e2',
+      base: [-0.58, -1.08, 0.88], dir: [-1.65, -1.45, 0.35], guide: [0, 0.46, -0.1], shadowR: 0.5, R: [0.43, 0.55, 0.50],
+      desc: 'Бесшумная опорная стойка с мягкими амортизаторами. Дополнительно предназначена для нажатия Enter в самый ответственный момент.',
+      note: 'в нижний передний левый паз. Подушечками вниз.',
+      bounds: [[-0.43,0,0],[0.43,0,0],[0,0.55,0],[0,-0.56,0],[0,0,0.51],[0,0,-0.5]],
+      draw(A) { drawFrontPaw(A); }
+    },
+    {
+      id: 'pawFR', num: '10', code: 'КОТ-10-ЛПП', name: 'Лапа передняя правая', short: 'Лапа пер. П',
+      mass: '0.14 кг', mat: 'мех, подушечки', cat: 'Опора', color: '#fff4e2',
+      base: [0.58, -1.08, 0.88], dir: [1.35, -1.45, 0.35], guide: [0, 0.46, -0.1], shadowR: 0.5, R: [0.43, 0.55, 0.50],
+      desc: 'Зеркальная стойка поз. 09. Особенно эффективна против стаканов с водой, стоящих слишком близко к краю стола.',
+      note: 'в нижний передний правый паз. Подушечками вниз.',
+      bounds: [[-0.43,0,0],[0.43,0,0],[0,0.55,0],[0,-0.56,0],[0,0,0.51],[0,0,-0.5]],
+      draw(A) { drawFrontPaw(A); }
+    },
+    {
+      id: 'haunchL', num: '11', code: 'КОТ-11-ЛЗЛ', name: 'Лапа задняя левая (бедро)', short: 'Лапа зад. Л',
+      mass: '0.22 кг', mat: 'мех, мышцы', cat: 'Привод', color: '#f79433',
+      base: [-1.10, -0.94, -0.15], dir: [-2.35, -0.85, -0.25], guide: [0.42, 0.15, 0], shadowR: 0.65,
+      desc: 'Двигатель ночного рывка «Зумерс-3000». Разгоняет изделие до 50 км/ч по коридору за 0.8 с без какой-либо видимой причины.',
+      note: 'в бедренный шарнир слева. Перед запуском разогреть сном.',
+      bounds: [[-0.64,0,0],[0.64,0,0],[0,0.64,0],[0,-0.66,0],[0,0,0.98],[0,0,-0.8]],
+      draw(A) { drawHaunch(A, -1); }
+    },
+    {
+      id: 'haunchR', num: '12', code: 'КОТ-12-ЛЗП', name: 'Лапа задняя правая (бедро)', short: 'Лапа зад. П',
+      mass: '0.22 кг', mat: 'мех, мышцы', cat: 'Привод', color: '#f79433',
+      base: [1.10, -0.94, -0.15], dir: [2.35, -0.85, -0.25], guide: [-0.42, 0.15, 0], shadowR: 0.65,
+      desc: 'Правый тяговый модуль. Идеальная синхронизация с левым обеспечивается в режиме «сумасшедшие пятнадцать минут».',
+      note: 'в бедренный шарнир справа. Запуск по голосовой команде «кто хороший?».',
+      bounds: [[-0.64,0,0],[0.64,0,0],[0,0.64,0],[0,-0.66,0],[0,0,0.98],[0,0,-0.8]],
+      draw(A) { drawHaunch(A, 1); }
+    },
+    {
+      id: 'tail', num: '13', code: 'КОТ-13-ХВ', name: 'Хвост-балансир', short: 'Хвост',
+      mass: '0.12 кг', mat: 'шерсть 100%', cat: 'Управление', color: '#f79433',
+      base: [1.05, -0.85, -0.65], dir: [1.95, 1.05, -0.85], guide: [0.12, -0.02, 0.05], shadowR: 0.8,
+      desc: 'Аэродинамический руль и индикатор настроения. Положение «труба» — радость; положение «пушистая бутылочная ёршик» — отступить.',
+      note: 'в хвостовой разъём на корме. Не использовать как ручку для переноски.',
+      bounds: (() => {
+        const base = [1.05, -0.85, -0.65];
+        const pts = TAIL_CAT_POINTS;
+        const b = [];
+        for (const p of pts) b.push([p[0]-base[0]+0.38, p[1]-base[1]+0.38, p[2]-base[2]+0.38], [p[0]-base[0]-0.38, p[1]-base[1]-0.38, p[2]-base[2]-0.38]);
+        return b;
+      })(),
+      draw(A) { drawTail(A); }
+    }
+  ];
+
+  const PART_MAP = Object.fromEntries(PARTS.map(p => [p.id, p]));
+
+  // ════════════════════════════════════════════════════════════════
+  //  Контекст рисования одной детали (экранные px + 3D глубина)
+  // ════════════════════════════════════════════════════════════════
+  function createPartContext(part, originCat, explodeT, ghost) {
+    const items = [];
+    let customIdx = 0;
+
+    function P(lx, ly, lz) {
+      return projCat(originCat[0] + lx, originCat[1] + ly, originCat[2] + lz);
+    }
+    function dP(lx, ly, lz) {
+      const v = localDirToCat(IDENT_BASIS, lx, ly, lz);
+      const x = v[0] * cam.R[0] + v[1] * cam.R[1] + v[2] * cam.R[2];
+      const y = -(v[0] * cam.U[0] + v[1] * cam.U[1] + v[2] * cam.U[2]);
+      const d = v[0] * cam.F[0] + v[1] * cam.F[1] + v[2] * cam.F[2];
+      return { x: x * view.scale, y: y * view.scale, d };
+    }
+    function push(svg, bias, depth) {
+      if (svg) items.push({ svg, d: (depth ?? 0) + (bias || 0), k: items.length });
+    }
+
+    const A = {
+      P, dP, t: explodeT, ghost, scale: view.scale, items,
+
+      raw(svg, bias = 0, depth = 0) { push(svg, bias, depth); },
+
+      custom(fn, bias = 5, localPt = [0,0,0], alpha = 1) {
+        if (alpha <= 0.01) return;
+        const p = P(localPt[0], localPt[1], localPt[2]);
+        push(fn(p.x, p.y, p.d), bias, p.d);
+      },
+
+      ell(c, r, o = {}) {
+        if (ghost && (o.ghostSkip || o.stroke === 'none')) return;
+        const center = P(c[0], c[1], c[2]);
+        const ex = dP(r[0], 0, 0), ey = dP(0, r[1], 0), ez = dP(0, 0, r[2]);
+        // Точная эллипсная проекция эллипсоида: S = M·Mᵀ, колонки M = ex, ey, ez
+        const s11 = ex.x*ex.x + ey.x*ey.x + ez.x*ez.x;
+        const s12 = ex.x*ex.y + ey.x*ey.y + ez.x*ez.y;
+        const s22 = ex.y*ex.y + ey.y*ey.y + ez.y*ez.y;
+        const mean = (s11 + s22) * 0.5, q = Math.hypot((s11 - s22) * 0.5, s12);
+        const rx = Math.sqrt(Math.max(0.01, mean + q));
+        const ry = Math.sqrt(Math.max(0.01, mean - q));
+        const deg = 0.5 * Math.atan2(2 * s12, s11 - s22) / DEG;
+        const rot = Math.abs(deg) > 0.05 ? ` transform="rotate(${f2(deg)} ${f1(center.x)} ${f1(center.y)})"` : '';
+        const op = o.opacity !== undefined ? ` opacity="${f2(o.opacity)}"` : '';
+
+        if (ghost) {
+          push(`<ellipse cx="${f1(center.x)}" cy="${f1(center.y)}" rx="${f1(rx)}" ry="${f1(ry)}"${rot} fill="none" stroke="var(--ghost)" stroke-width="1.25" stroke-dasharray="10 4 2 4"/>`, o.bias || 0, center.d);
+          return;
+        }
+        const fill = o.fill !== undefined ? o.fill : (o.grad || FUR);
+        const strokeAttr = o.stroke === 'none' ? '' : ` stroke="${o.stroke || INK}" stroke-width="${o.sw ?? 2.5}" stroke-linejoin="round"`;
+        const dash = o.dash ? ` stroke-dasharray="${o.dash}"` : '';
+        push(`<ellipse cx="${f1(center.x)}" cy="${f1(center.y)}" rx="${f1(rx)}" ry="${f1(ry)}"${rot} fill="${fill}"${strokeAttr}${dash}${op}/>`, o.bias || 0, center.d);
+      },
+
+      // Поверхностный декаль на эллипсоиде радиусов R (с центром o.center в локальных координатах)
+      decal(R, dir, rU, rV, o = {}) {
+        if (ghost) return;
+        const C = o.center || [0, 0, 0];
+        const nL = norm3([dir[0]/(R[0]*R[0]), dir[1]/(R[1]*R[1]), dir[2]/(R[2]*R[2])]);
+        const k = Math.hypot(dir[0]/R[0], dir[1]/R[1], dir[2]/R[2]) || 1;
+        const p = [C[0] + dir[0]/k * 1.004, C[1] + dir[1]/k * 1.004, C[2] + dir[2]/k * 1.004];
+        const nz = nL[0]*cam.F[0] + nL[1]*cam.F[1] + nL[2]*cam.F[2];
+        const vis = smoothstep(o.hMin ?? -0.02, o.hMax ?? 0.24, nz);
+        if (vis < 0.01) return;
+
+        let ax = o.axisU || [1, 0, 0];
+        const dn = dot3(ax, nL);
+        let uL = norm3([ax[0] - nL[0]*dn, ax[1] - nL[1]*dn, ax[2] - nL[2]*dn]);
+        if (Math.hypot(...uL) < 0.01) uL = [0, 1, 0];
+        let vL = norm3(cross3(nL, uL));
+        if (o.rot) {
+          const cr = Math.cos(o.rot), sr = Math.sin(o.rot);
+          const nu = [uL[0]*cr + vL[0]*sr, uL[1]*cr + vL[1]*sr, uL[2]*cr + vL[2]*sr];
+          vL = [-uL[0]*sr + vL[0]*cr, -uL[1]*sr + vL[1]*cr, -uL[2]*sr + vL[2]*cr];
+          uL = nu;
+        }
+        const U = [uL[0]*rU, uL[1]*rU, uL[2]*rU], V = [vL[0]*rV, vL[1]*rV, vL[2]*rV];
+        const du = dP(U[0], U[1], U[2]), dv = dP(V[0], V[1], V[2]);
+        const el = ellipseFromBasis(du.x, du.y, dv.x, dv.y);
+        const sc = P(p[0], p[1], p[2]);
+        const rot = Math.abs(el.deg) > 0.05 ? ` transform="rotate(${f2(el.deg)} ${f1(sc.x)} ${f1(sc.y)})"` : '';
+        const swAttr = (!o.stroke || o.stroke === 'none') ? '' : ` stroke="${o.stroke}" stroke-width="${o.sw ?? 1.5}"`;
+        const opVal = (o.opacity !== undefined ? o.opacity : 1) * vis;
+        push(`<ellipse cx="${f1(sc.x)}" cy="${f1(sc.y)}" rx="${f1(el.rx)}" ry="${f1(el.ry)}"${rot} fill="${o.fill || '#fff'}"${swAttr} opacity="${f2(opVal)}"/>`, o.bias || 0, sc.d);
+      },
+
+      // Линия/полоса по поверхности эллипсоида с плавным скрытием за горизонтом
+      surfaceLine(R, dirs, o = {}) {
+        if (ghost) return;
+        const pts2 = [], nzArr = [];
+        for (const d of dirs) {
+          const k = Math.hypot(d[0]/R[0], d[1]/R[1], d[2]/R[2]) || 1;
+          const p = [d[0]/k * 1.007, d[1]/k * 1.007, d[2]/k * 1.007];
+          const nL = norm3([p[0]/(R[0]*R[0]), p[1]/(R[1]*R[1]), p[2]/(R[2]*R[2])]);
+          const nz = nL[0]*cam.F[0] + nL[1]*cam.F[1] + nL[2]*cam.F[2];
+          nzArr.push(nz);
+          pts2.push(P(p[0], p[1], p[2]));
+        }
+        const runs = [];
+        let cur = null;
+        for (let i = 0; i < pts2.length; i++) {
+          if (nzArr[i] > -0.05) {
+            if (!cur) { cur = { pts: [], nz: [] }; runs.push(cur); }
+            cur.pts.push(pts2[i]); cur.nz.push(nzArr[i]);
+          } else cur = null;
+        }
+        const wPx = (o.w ?? 0.08) * view.scale;
+        const strokeCol = o.color || STRIPE;
+        for (const r of runs) {
+          if (r.pts.length < 2) continue;
+          const avgNz = r.nz.reduce((s, v) => s + v, 0) / r.nz.length;
+          const vis = smoothstep(-0.02, 0.22, avgNz);
+          if (vis < 0.01) continue;
+          const pathD = smoothOpenPath(r.pts);
+          const op = (o.opacity ?? 0.95) * vis;
+          const midPt = r.pts[Math.floor(r.pts.length / 2)];
+          push(`<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="${f1(wPx)}" stroke-linecap="round" stroke-linejoin="round" opacity="${f2(op)}"/>`, o.bias ?? 2.2, midPt.d);
+        }
+      },
+
+      path(localPts, o = {}) {
+        if (ghost && !o.ghostShow) return;
+        const pts = localPts.map(p => P(p[0], p[1], p[2]));
+        const d = o.sharp ? 'M' + pts.map(p => `${f1(p.x)} ${f1(p.y)}`).join(' L') : smoothOpenPath(pts);
+        const depthG = pts.reduce((s, p) => s + p.d, 0) / pts.length;
+        if (ghost) {
+          push(`<path d="${d}" fill="none" stroke="var(--ghost)" stroke-width="1.2" stroke-dasharray="9 4 2 4" stroke-linecap="round"/>`, o.bias || 0, depthG);
+          return;
+        }
+        const strokeAttr = o.stroke === 'none' ? '' : ` stroke="${o.stroke || INK}" stroke-width="${o.sw ?? 2.5}" stroke-linecap="round" stroke-linejoin="round"`;
+        const op = o.opacity !== undefined ? ` opacity="${f2(o.opacity)}"` : '';
+        const dash = o.dash ? ` stroke-dasharray="${o.dash}"` : '';
+        const depth = pts.reduce((s, p) => s + p.d, 0) / pts.length;
+        push(`<path d="${d}" fill="${o.fill || 'none'}"${strokeAttr}${op}${dash}/>`, o.bias || 0, depth);
+      },
+
+      // Закруглённый треугольник/многоугольник в локальных 3D точках
+      poly(localPts, o = {}) {
+        const pts = localPts.map(p => P(p[0], p[1], p[2]));
+        const closed = o.closed !== false;
+        const d = o.round ? polyRound(pts, o.fracs || [0.2,0.2,0.2], closed) : ('M' + pts.map(p => `${f1(p.x)} ${f1(p.y)}`).join(' L') + (closed ? 'Z' : ''));
+        if (ghost) {
+          if (o.ghostSkip || o.stroke === 'none') return;
+          push(`<path d="${d}" fill="none" stroke="var(--ghost)" stroke-width="1.25" stroke-dasharray="10 4 2 4"/>`, o.bias || 0, pts[0].d);
+          return;
+        }
+        const strokeAttr = o.stroke === 'none' ? '' : ` stroke="${o.stroke || INK}" stroke-width="${o.sw ?? 2.6}" stroke-linejoin="round" stroke-linecap="round"`;
+        const op = o.opacity !== undefined ? ` opacity="${f2(o.opacity)}"` : '';
+        const so = o.strokeOpacity !== undefined ? ` stroke-opacity="${f2(o.strokeOpacity)}"` : '';
+        const depth = pts.reduce((s, p) => s + p.d, 0) / pts.length;
+        push(`<path d="${d}" fill="${o.fill || FUR}"${strokeAttr}${so}${op}/>`, o.bias || 0, depth);
+      }
+    };
+
+    A.finish = () => {
+      items.sort((a, b) => (a.d - b.d) || (a.k - b.k));
+      return items.map(i => i.svg).join('');
+    };
+    return A;
+  }
+  const IDENT_BASIS = [[1,0,0],[0,1,0],[0,0,1]];
+
+  // ════════════════════════════════════════════════════════════════
+  //  Рисунки отдельных узлов
+  // ════════════════════════════════════════════════════════════════
+  function drawEar(A, s) {
+    const Af = [-s * 0.58, -0.24, 0.17], Bf = [s * 0.62, -0.28, 0.04], Tf = [s * 0.20, 1.04, 0.06];
+    const Ab = [Af[0], Af[1] - 0.02, Af[2] - 0.30], Bb = [Bf[0], Bf[1] - 0.02, Bf[2] - 0.30], Tb = [Tf[0], Tf[1] - 0.02, Tf[2] - 0.30];
+
+    // Тыльная сторона (объём уха) — заливка без нижней линии + внешний реборд
+    A.poly([Ab, Bb, Tb], { round: true, fracs: [0.1, 0.1, 0.24], fill: '#cf691c', stroke: 'none', bias: -0.5, ghostSkip: true });
+    A.poly([Bb, Tb], { stroke: INK, sw: 2.4, closed: false, bias: -0.4, ghostSkip: true });
+
+    // Передняя панель: заливка + открытый контур боковых сторон + затухающий низ
+    const fPts = [Af, Tf, Bf].map(p => A.P(p[0], p[1], p[2]));
+    const fillD = polyRound(fPts, [0.08, 0.28, 0.10], true);
+    const sidesD = polyRound(fPts, [0, 0.30, 0], false);
+    const mx = (fPts[0].x + fPts[2].x) * 0.5, my = (fPts[0].y + fPts[2].y) * 0.5 + 0.05 * A.scale;
+    const baseD = `M${f1(fPts[2].x)} ${f1(fPts[2].y)}Q${f1(mx)} ${f1(my)} ${f1(fPts[0].x)} ${f1(fPts[0].y)}`;
+    const seamOp = smoothstep(0.06, 0.26, A.t);
+    const avgD = (fPts[0].d + fPts[1].d + fPts[2].d) / 3;
+
+    if (A.ghost) {
+      A.raw(`<path d="${fillD}" fill="none" stroke="var(--ghost)" stroke-width="1.25" stroke-dasharray="10 4 2 4"/>`, 0, avgD);
+      return;
+    }
+    A.raw(
+      `<path d="${fillD}" fill="${FUR}"/>` +
+      `<path d="${sidesD}" fill="none" stroke="${INK}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${baseD}" fill="none" stroke="${INK}" stroke-width="2.7" stroke-linecap="round" stroke-opacity="${f2(seamOp)}"/>`,
+      0.2, avgD
+    );
+
+    // Розовая раковина
+    const G = [(Af[0] + Bf[0] + Tf[0]) / 3, (Af[1] + Bf[1] + Tf[1]) / 3, (Af[2] + Bf[2] + Tf[2]) / 3 + 0.03];
+    const ins = [0.27, 0.23, 0.19];
+    const pin = [Af, Bf, Tf].map((v, i) => [lerp(v[0], G[0], ins[i]), lerp(v[1], G[1], ins[i]), lerp(v[2], G[2], ins[i])]);
+    A.poly(pin, { round: true, fracs: [0.22, 0.22, 0.30], fill: 'url(#gPink)', stroke: '#d06a87', sw: 1.4, bias: 0.8 });
+
+    // Пушистая кисточка в основании уха
+    const t1 = [lerp(pin[0][0], pin[1][0], 0.26), lerp(pin[0][1], pin[1][1], 0.26), lerp(pin[0][2], pin[1][2], 0.26) + 0.03];
+    const t2 = [lerp(pin[0][0], pin[1][0], 0.74), lerp(pin[0][1], pin[1][1], 0.74), lerp(pin[0][2], pin[1][2], 0.74) + 0.03];
+    const fluff = [
+      t1,
+      [lerp(t1[0], t2[0], 0.25), lerp(t1[1], t2[1], 0.25) + 0.10, t1[2] + 0.01],
+      [lerp(t1[0], t2[0], 0.45), lerp(t1[1], t2[1], 0.45) + 0.03, t1[2] + 0.01],
+      [lerp(t1[0], t2[0], 0.66), lerp(t1[1], t2[1], 0.66) + 0.11, t1[2] + 0.01],
+      t2
+    ];
+    A.poly(fluff, { fill: '#fff3df', stroke: 'none', closed: true, sharp: true, bias: 1.1 });
+  }
+
+  function drawWhiskers(A, s) {
+    const mid = ellSurf(HEAD_R, follicleDirs(s)[1]);
+    const starts = follicleDirs(s).map(d => {
+      const p = ellSurf(HEAD_R, d);
+      return [p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]];
+    });
+    const offsets = [
+      [[0,0,0], [s*0.62, 0.18, -0.18], [s*1.34, 0.30, -0.45]],
+      [[0,0,0], [s*0.70, 0.05, -0.18], [s*1.48, 0.07, -0.43]],
+      [[0,0,0], [s*0.62, -0.08, -0.16], [s*1.30, -0.16, -0.38]]
+    ];
+    offsets.forEach((rel, i) => {
+      const st = starts[i];
+      const pts = rel.map(r => [st[0] + r[0], st[1] + r[1], st[2] + r[2]]);
+      A.path(pts, { stroke: CAT_RGB_STROKE, sw: 4.4, bias: 6 + i * 2, ghostShow: true });
+      A.path(pts, { stroke: '#fff7e8', sw: 2.2, bias: 6 + i * 2 + 0.5 });
+    });
+  }
+
+  function drawHead(A) {
+    const R = [1.38, 1.22, 1.18];
+    A.ell([0, 0, 0], R, { grad: FUR, sw: 2.8, bias: 0 });
+
+    // Светлый подбородок и мягкие щёчки-мордочка
+    A.decal(R, [0, -0.50, 1], 0.24, 0.15, { fill: '#fff4e2', stroke: 'none', bias: 1.5, hMin: -0.1 });
+    for (const s of [-1, 1]) {
+      A.decal(R, [s * 0.145, -0.29, 1], 0.235, 0.185, { fill: '#fff4e2', stroke: 'none', bias: 1.6 });
+    }
+
+    // Тигровый «М» на лбу
+    const M = [
+      [-0.60, 0.63, 0.85], [-0.43, 0.88, 0.86], [-0.21, 0.61, 0.94], [0, 0.84, 0.90],
+      [0.21, 0.61, 0.94], [0.43, 0.88, 0.86], [0.60, 0.63, 0.85]
+    ];
+    A.surfaceLine(R, M, { w: 0.075, color: STRIPE, bias: 2.0 });
+    A.surfaceLine(R, [[-0.14, 0.97, 0.72], [0, 1.08, 0.56], [0.14, 0.97, 0.72]], { w: 0.065, color: STRIPE, bias: 2.0 });
+
+    // Полоски на щеках
+    for (const s of [-1, 1]) {
+      A.surfaceLine(R, [[s*1.0, 0.24, 0.76], [s*1.2, 0.22, 0.52], [s*1.30, 0.20, 0.30]], { w: 0.06, color: STRIPE, bias: 2.0 });
+      A.surfaceLine(R, [[s*1.02, 0.06, 0.74], [s*1.22, 0.03, 0.48], [s*1.32, 0.0, 0.26]], { w: 0.06, color: STRIPE, bias: 2.0 });
+    }
+
+    // Полоски на затылке (видны при повороте назад)
+    for (const x of [-0.62, -0.31, 0, 0.31, 0.62]) {
+      A.surfaceLine(R, [[x*0.85, 0.92, -0.72], [x*1.1, 0.45, -1.05], [x*1.15, -0.05, -1.08], [x*1.05, -0.48, -0.95]], { w: 0.07, color: STRIPE, bias: 1.9 });
+    }
+
+    // Румянец
+    const mood = state.mood;
+    for (const s of [-1, 1]) {
+      A.decal(R, [s * 0.82, -0.19, 0.85], 0.22, 0.135, { fill: '#ff85a6', stroke: 'none', opacity: mood === 'happy' ? 0.62 : 0.42, bias: 2.5 });
+      // Точки фолликулов — совпадают с началом трёх вибрисс (поз. 03/04)
+      for (const fd of follicleDirs(s)) {
+        A.decal(R, fd, 0.022, 0.022, { fill: '#5a341f', stroke: 'none', bias: 2.55 });
+      }
+    }
+
+    // Глаза
+    for (const s of [-1, 1]) {
+      const ex = s * 0.48, ey = 0.05, ez = 1.0;
+      if (mood === 'happy') {
+        A.surfaceLine(R, [
+          [ex - 0.17, ey - 0.03, ez], [ex - 0.09, ey + 0.075, ez + 0.02],
+          [ex, ey + 0.11, ez + 0.03], [ex + 0.09, ey + 0.075, ez + 0.02], [ex + 0.17, ey - 0.03, ez]
+        ], { w: 0.068, color: CAT_RGB_STROKE, bias: 3.2 });
+      } else if (mood === 'shock') {
+        A.decal(R, [ex, ey, ez], 0.25, 0.285, { fill: '#ffffff', stroke: CAT_RGB_STROKE, sw: 2.4, bias: 3.0 });
+        A.decal(R, [ex * 0.97, ey - 0.01, ez + 0.04], 0.062, 0.072, { fill: '#180f0a', stroke: 'none', bias: 3.3 });
+        A.decal(R, [ex - 0.03, ey + 0.03, ez + 0.06], 0.02, 0.02, { fill: '#ffffff', stroke: 'none', bias: 3.5 });
+      } else {
+        A.decal(R, [ex, ey, ez], 0.225, 0.265, { fill: '#24160f', stroke: 'none', bias: 3.0 });
+        A.decal(R, [ex, ey - 0.006, ez + 0.01], 0.19, 0.23, { fill: 'url(#gEye)', stroke: 'none', bias: 3.2 });
+        A.decal(R, [ex, ey, ez + 0.02], 0.068, 0.188, { fill: '#160d08', stroke: 'none', bias: 3.4 });
+        A.decal(R, [ex - 0.052, ey + 0.085, ez + 0.05], 0.058, 0.062, { fill: '#ffffff', stroke: 'none', bias: 3.6 });
+        A.decal(R, [ex + 0.056, ey - 0.072, ez + 0.05], 0.029, 0.029, { fill: '#ffffff', stroke: 'none', bias: 3.61, opacity: 0.92 });
+      }
+    }
+
+    // Носик (закруглённый треугольник на поверхности)
+    const noseDirs = [[-0.088, -0.125, 1.0], [0.088, -0.125, 1.0], [0, -0.235, 1.01]];
+    const nosePts = noseDirs.map(d => {
+      const k = Math.hypot(d[0]/R[0], d[1]/R[1], d[2]/R[2]) || 1;
+      const sc = A.P(d[0]/k * 1.012, d[1]/k * 1.012, d[2]/k * 1.012);
+      return sc;
+    });
+    const noseVis = smoothstep(-0.05, 0.2, cam.F[2]);
+    if (noseVis > 0.01) {
+      const nCx = (nosePts[0].x + nosePts[1].x + nosePts[2].x) / 3;
+      const nCy = (nosePts[0].y + nosePts[1].y + nosePts[2].y) / 3;
+      const nD = polyRound(nosePts, [0.36, 0.36, 0.4], true);
+      A.raw(
+        `<path d="${nD}" fill="#ff6b8d" stroke="${CAT_RGB_STROKE}" stroke-width="1.9" stroke-linejoin="round" opacity="${f2(noseVis)}"/>` +
+        `<ellipse cx="${f1(nCx)}" cy="${f1(nCy - (nosePts[2].y - nCy)*0.36)}" rx="${f1(Math.max(1.2, A.scale*0.026))}" ry="${f1(Math.max(0.8, A.scale*0.016))}" fill="#ffd9e4" opacity="${f2(0.8*noseVis)}"/>`,
+        3.8, nosePts[0].d
+      );
+    }
+
+    // Ротик «ω» или удивлённое «о»
+    if (mood === 'shock') {
+      A.decal(R, [0, -0.37, 1.0], 0.075, 0.095, { fill: '#5e1f2d', stroke: CAT_RGB_STROKE, sw: 2, bias: 4.0 });
+    } else if (mood === 'happy') {
+      A.decal(R, [0, -0.365, 1.0], 0.125, 0.095, { fill: '#7d2438', stroke: CAT_RGB_STROKE, sw: 2, bias: 4.0 });
+      A.decal(R, [0, -0.39, 1.01], 0.085, 0.05, { fill: '#ff8fab', stroke: 'none', bias: 4.1 });
+    } else {
+      A.surfaceLine(R, [[0, -0.215, 1.0], [-0.055, -0.29, 0.99], [-0.13, -0.285, 0.97], [-0.175, -0.245, 0.95]], { w: 0.048, color: CAT_RGB_STROKE, bias: 4.0 });
+      A.surfaceLine(R, [[0, -0.215, 1.0], [0.055, -0.29, 0.99], [0.13, -0.285, 0.97], [0.175, -0.245, 0.95]], { w: 0.048, color: CAT_RGB_STROKE, bias: 4.0 });
+    }
+  }
+
+  function drawCollar(A) {
+    // Полоса ошейника — приплюснутый эллипсоид в горизонтальной плоскости
+    A.ell([0, 0, 0], [1.01, 0.155, 0.91], { grad: 'url(#gRed)', sw: 2.6, bias: 0 });
+    // Декоративная золотая строчка сверху (без заливки — видна красная лента)
+    if (!A.ghost) {
+      A.ell([0, 0.135, 0], [0.88, 0.02, 0.79], { fill: 'none', stroke: '#ffd166', sw: 1.5, dash: '5 4', bias: 0.6 });
+    }
+    // Латунная пряжка на левом боку (видна в дефолтном ракурсе)
+    A.ell([-0.99, 0, 0.05], [0.085, 0.19, 0.17], { grad: 'url(#gGold)', sw: 2, bias: 0.4 });
+
+    // Колечко и бубенчик спереди
+    A.ell([0, -0.13, 0.91], [0.075, 0.075, 0.055], { grad: 'url(#gGold)', sw: 2, bias: 1.0 });
+    A.ell([0, -0.30, 0.99], [0.235, 0.235, 0.235], { grad: 'url(#gGold)', sw: 2.4, bias: 1.4 });
+
+    // Прорезь и крестик бубенчика
+    A.path([[-0.13, -0.34, 1.20], [0, -0.355, 1.225], [0.13, -0.34, 1.20]], { stroke: '#5b3808', sw: 2.3, bias: 2 });
+    A.path([[0, -0.355, 1.225], [0, -0.43, 1.205]], { stroke: '#5b3808', sw: 2.1, bias: 2.1 });
+    A.decal([0.235, 0.235, 0.235], [0, -0.52, 1.0], 0.028, 0.028, { center: [0, -0.30, 0.99], fill: '#4a2b06', stroke: 'none', bias: 2.2 });
+  }
+
+  function drawBody(A) {
+    const R = [1.32, 1.42, 1.15];
+    A.ell([0, 0, 0], R, { grad: FUR, sw: 2.8, bias: 0 });
+
+    // Светлый мех на груди и животе (вложенный эллипсоид образует естественный «нагрудник»)
+    A.ell([0, -0.36, 0.24], [1.06, 1.08, 1.04], { grad: CREAM, stroke: 'none', bias: 1.0, ghostSkip: true });
+
+    // Боковые тигровые полосы
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const y0 = 0.56 - i * 0.36;
+        A.surfaceLine(R, [
+          [s * 0.55, y0 + 0.14, -1.06], [s * 1.08, y0 + 0.08, -0.68],
+          [s * 1.28, y0 - 0.02, -0.18], [s * 1.24, y0 - 0.12, 0.22]
+        ], { w: 0.085, color: STRIPE, bias: 1.8 });
+      }
+    }
+
+    // Смотровой люк пурр-реактора
+    const open = smoothstep(0.02, 0.22, A.t);
+    if (open > 0.01 && !A.ghost) {
+      A.decal(R, [0, 0.10, 1], 0.52 * open, 0.52 * open, { fill: '#6a3d20', stroke: INK, sw: 2.2, bias: 3.0, hMin: -0.02, hMax: 0.12 });
+      A.decal(R, [0, 0.10, 1], 0.435 * open, 0.435 * open, { fill: '#21120b', stroke: 'none', bias: 3.1, hMin: -0.02, hMax: 0.12 });
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 4 + i * Math.PI / 2;
+        A.decal(R, [Math.cos(a) * 0.50, 0.10 + Math.sin(a) * 0.50, 1], 0.026 * open, 0.026 * open, { fill: '#d9e6f2', stroke: 'none', bias: 3.2, hMin: -0.02, hMax: 0.12 });
+      }
+    }
+  }
+
+  function drawFrontPaw(A) {
+    const R = [0.43, 0.55, 0.50];
+    A.ell([0, 0, 0], R, { grad: FUR, sw: 2.5, bias: 0 });
+    // Белый «носочек»
+    A.ell([0, -0.20, 0.06], [0.388, 0.342, 0.44], { grad: CREAM, stroke: 'none', bias: 0.8, ghostSkip: true });
+
+    // Разделители пальцев
+    if (!A.ghost) {
+      for (const ox of [-0.135, 0.135]) {
+        A.path([[ox * 1.08, -0.52, 0.32], [ox * 1.06, -0.41, 0.43], [ox, -0.29, 0.49]], { stroke: INK, sw: 2.1, opacity: 0.82, bias: 1.4 });
+      }
+      // Розовые подушечки на пальчиках
+      for (const [dx, dy] of [[-0.45, -0.66], [0, -0.74], [0.45, -0.66]]) {
+        A.decal(R, [dx, dy, 1.0], 0.052, 0.045, { fill: '#ff87ab', stroke: INK, sw: 1.0, bias: 1.6 });
+      }
+    }
+  }
+
+  function drawHaunch(A, s) {
+    const R = [0.62, 0.64, 0.78];
+    A.ell([0, 0, 0], R, { grad: FUR, sw: 2.6, bias: 0 });
+
+    // Полоски на бедре
+    A.surfaceLine(R, [[s*1.05, 0.38, 0.32], [s*1.18, 0.30, 0.02], [s*1.16, 0.24, -0.28]], { w: 0.075, color: STRIPE, bias: 1.0 });
+    A.surfaceLine(R, [[s*1.06, 0.12, 0.38], [s*1.2, 0.04, 0.08], [s*1.16, -0.04, -0.22]], { w: 0.075, color: STRIPE, bias: 1.0 });
+
+    // Задняя стопа с белым носочком впереди
+    A.ell([s * 0.05, -0.36, 0.48], [0.44, 0.29, 0.53], { grad: CREAM, sw: 2.4, bias: 1.6 });
+    if (!A.ghost) {
+      for (const ox of [-0.14, 0.14]) {
+        A.path([[ox + s*0.05, -0.62, 0.85], [ox + s*0.05, -0.52, 0.96], [ox + s*0.05, -0.40, 1.0]], { stroke: INK, sw: 2, opacity: 0.8, bias: 2.5 });
+      }
+      for (const ox of [-0.2, 0, 0.2]) {
+        A.decal([0.44, 0.29, 0.53], [ox / 0.44, -0.45, 1.0], 0.045, 0.038, { center: [s * 0.05, -0.36, 0.48], fill: '#ff87ab', stroke: 'none', bias: 2.6, hMin: 0.05, hMax: 0.3 });
+      }
+    }
+  }
+
+  function drawTail(A) {
+    const b = [1.05, -0.85, -0.65];
+    const localPts = TAIL_CAT_POINTS.map(p => [p[0] - b[0], p[1] - b[1], p[2] - b[2]]);
+    const radii = [0.32, 0.35, 0.36, 0.35, 0.33, 0.29];
+    const samples = catmullSample(localPts, radii, 48);
+    const n = samples.length;
+    const scr = samples.map(s => {
+      const p = A.P(s.x, s.y, s.z);
+      return { x: p.x, y: p.y, d: p.d, r: s.r * A.scale };
+    });
+
+    // Нормали к экранной касательной для каждого сэмпла
+    const norms = [];
+    for (let i = 0; i < n; i++) {
+      const a = scr[Math.max(0, i - 1)], c = scr[Math.min(n - 1, i + 1)];
+      let tx = c.x - a.x, ty = c.y - a.y;
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl; ty /= tl;
+      norms.push({ nx: -ty, ny: tx, tx, ty });
+    }
+    const left = scr.map((p, i) => ({ x: p.x + norms[i].nx * p.r, y: p.y + norms[i].ny * p.r }));
+    const right = scr.map((p, i) => ({ x: p.x - norms[i].nx * p.r, y: p.y - norms[i].ny * p.r }));
+
+    // Безопасные квадратичные торцы (никаких петель сплайна на сгибах)
+    function capCtrl(i, dirSign) {
+      const p = scr[i], nm = norms[i];
+      return { x: p.x + nm.tx * dirSign * p.r * 1.38, y: p.y + nm.ty * dirSign * p.r * 1.38 };
+    }
+    function cCmds(pts) {
+      let s = '';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+        const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+        s += `C${f1(c1x)} ${f1(c1y)} ${f1(c2x)} ${f1(c2y)} ${f1(p2.x)} ${f1(p2.y)}`;
+      }
+      return s;
+    }
+
+    // Силуэт: левая (основание→кончик) → торец → правая (кончик→основание) → торец
+    function ribbonPath(i0) {
+      const L = left.slice(i0), Rrev = right.slice(i0).reverse();
+      const ct = capCtrl(n - 1, 1), cb = capCtrl(i0, -1);
+      return `M${f1(L[0].x)} ${f1(L[0].y)}` +
+        cCmds(L) +
+        `Q${f1(ct.x)} ${f1(ct.y)} ${f1(Rrev[0].x)} ${f1(Rrev[0].y)}` +
+        cCmds(Rrev) +
+        `Q${f1(cb.x)} ${f1(cb.y)} ${f1(L[0].x)} ${f1(L[0].y)}Z`;
+    }
+
+    const outlineD = ribbonPath(0);
+    if (A.ghost) {
+      A.raw(`<path d="${outlineD}" fill="none" stroke="var(--ghost)" stroke-width="1.25" stroke-dasharray="10 4 2 4"/>`, 0, scr[0].d);
+      return;
+    }
+
+    // Полосы хвоста: окружности поперёк 3D-касательной внутри clipPath
+    function ringAt(idx, color, widthLocal, op = 1) {
+      const i = clamp(Math.round(idx), 1, n - 2);
+      const s = samples[i];
+      const t0 = samples[i - 1], t1 = samples[i + 1];
+      const T = norm3([t1.x - t0.x, t1.y - t0.y, t1.z - t0.z]);
+      const ref = Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const U = norm3(cross3(T, ref));
+      const V = norm3(cross3(T, U));
+      const ringPts = [];
+      for (let k = 0; k < 20; k++) {
+        const a = k / 20 * Math.PI * 2;
+        const ca = Math.cos(a) * s.r, sa = Math.sin(a) * s.r;
+        ringPts.push(A.P(s.x + U[0]*ca + V[0]*sa, s.y + U[1]*ca + V[1]*sa, s.z + U[2]*ca + V[2]*sa));
+      }
+      const d = smoothClosedPath(ringPts);
+      return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f1(widthLocal * A.scale)}" stroke-linejoin="round" opacity="${op}"/>`;
+    }
+
+    const clipId = 'tailClipMain';
+    const tipStart = Math.floor(n * 0.83);
+    let inner = `<path d="${outlineD}" fill="${FUR}"/>`;
+    inner += `<g clip-path="url(#${clipId})">`;
+    for (const [pos, w] of [[0.28, 0.13], [0.43, 0.14], [0.57, 0.14], [0.70, 0.13]]) {
+      inner += ringAt(pos * (n - 1), '#c45a17', w, 0.88);
+    }
+    // Светлый кончик хвоста (точная лента по силуэту хвоста)
+    inner += `<path d="${ribbonPath(tipStart)}" fill="${CREAM}"/>`;
+    // Блик вдоль верхней кромки
+    inner += `<path d="${smoothOpenPath(left.filter((_, i) => i % 4 === 0))}" fill="none" stroke="rgba(255,224,165,0.24)" stroke-width="${f1(0.08 * A.scale)}" stroke-linecap="round"/>`;
+    inner += `</g>`;
+    inner += `<path d="${outlineD}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    const avgD = scr.reduce((s, p) => s + p.d, 0) / n;
+    A.raw(`<clipPath id="${clipId}"><path d="${outlineD}"/></clipPath>` + inner, 0, avgD);
+  }
+
+
+
+  // ════════════════════════════════════════════════════════════════
+  //  Состояние приложения и физика
+  // ════════════════════════════════════════════════════════════════
+  const params = new URLSearchParams(location.hash.slice(1));
+  const state = {
+    explode: params.has('explode') ? parseFloat(params.get('explode')) : 0,
+    eTarget: params.has('explode') ? parseFloat(params.get('explode')) : 0.78,
+    ev: 0,
+    springActive: !params.has('explode'),
+    springK: 95, springC: 15,
+    azim: (params.has('azim') ? parseFloat(params.get('azim')) : -28) * DEG,
+    elev: (params.has('elev') ? parseFloat(params.get('elev')) : 18) * DEG,
+    userZoom: params.has('zoom') ? parseFloat(params.get('zoom')) : 1,
+    panX: 0, panY: 0,
+    autoRotate: false,
+    showLabels: true,
+    showNames: view.W > 1050,
+    showGuides: true,
+    showGhost: true,
+    showDims: true,
+    soundOn: true,
+    theme: params.get('theme') === 'paper' ? 'paper' : 'blueprint',
+    hoveredId: null,
+    pinnedId: null,
+    mood: 'normal',
+    moodUntil: 0,
+    petBounceUntil: 0,
+    dirty: true
+  };
+  if (params.has('still')) {
+    state.explode = state.eTarget;
+    state.springActive = false;
+  }
+  const stillMode = params.has('still');
+
+  const el = id => document.getElementById(id);
+  const svg = el('scene'), stage = el('stage');
+  const partsLayer = el('partsLayer'), ghostLayer = el('ghostLayer'), guidesLayer = el('guidesLayer');
+  const floorLayer = el('floorLayer'), bgLayer = el('bgLayer'), dimLayer = el('dimLayer');
+  const haloLayer = el('haloLayer'), leadersLayer = el('leadersLayer'), fxLayer = el('fxLayer');
+  const sheetTopLayer = el('sheetTopLayer');
+
+  // Персистентные группы деталей
+  const partGroups = {};
+  for (const p of PARTS) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'part');
+    g.setAttribute('data-part', p.id);
+    partGroups[p.id] = g;
+    partsLayer.appendChild(g);
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Звуковой синтезатор (Web Audio, без внешних файлов)
+  // ════════════════════════════════════════════════════════════════
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!state.soundOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch { return null; }
+  }
+  function playBoing() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(150, t0);
+    osc.frequency.exponentialRampToValueAtTime(480, t0 + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(220, t0 + 0.24);
+    osc.frequency.exponentialRampToValueAtTime(360, t0 + 0.34);
+    osc.frequency.exponentialRampToValueAtTime(260, t0 + 0.5);
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    lfo.frequency.value = 32; lfoG.gain.value = 38;
+    lfo.connect(lfoG); lfoG.connect(osc.frequency);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.56);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); lfo.start(t0);
+    osc.stop(t0 + 0.6); lfo.stop(t0 + 0.6);
+  }
+  function playPurr(duration = 2.2) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * duration);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.2;
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 420; filt.Q.value = 1.4;
+    const amp = ctx.createGain(); amp.gain.value = 0.5;
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 25;
+    const lfoDepth = ctx.createGain(); lfoDepth.gain.value = 0.42;
+    lfo.connect(lfoDepth); lfoDepth.connect(amp.gain);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.001, t0);
+    master.gain.linearRampToValueAtTime(0.36, t0 + 0.3);
+    master.gain.setValueAtTime(0.32, t0 + duration - 0.5);
+    master.gain.linearRampToValueAtTime(0.001, t0 + duration);
+    src.connect(filt); filt.connect(amp); amp.connect(master); master.connect(ctx.destination);
+    src.start(t0); lfo.start(t0);
+    src.stop(t0 + duration); lfo.stop(t0 + duration);
+  }
+  function playBlip(freq = 640) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.4, t0 + 0.06);
+    g.gain.setValueAtTime(0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + 0.1);
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Эффекты частиц («Взорвать», сердечки «Погладить»)
+  // ════════════════════════════════════════════════════════════════
+  const particles = [];
+  let shockwaves = [];
+
+  function spawnBoomFX(cx, cy) {
+    shockwaves.push({ x: cx, y: cy, r: 20, life: 1, color: 'var(--accent)' });
+    shockwaves.push({ x: cx, y: cy, r: 10, life: 1.25, color: 'var(--accent-2)' });
+    const kinds = ['nut', 'bolt', 'spark', 'paw', 'gear'];
+    for (let i = 0; i < 56; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 180 + Math.random() * 520;
+      particles.push({
+        x: cx + Math.cos(a) * 12, y: cy + Math.sin(a) * 12,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120,
+        rot: Math.random() * 360, vr: (Math.random() - 0.5) * 720,
+        size: 7 + Math.random() * 9, life: 1, decay: 0.8 + Math.random() * 0.6,
+        kind: kinds[i % kinds.length], grav: 620,
+        color: ['#ffb347', '#4cc3ff', '#ffd166', '#ff7b9c', '#8ce99a'][i % 5]
+      });
+    }
+    particles.push({ text: 'ПУРР-БУМ!', x: cx, y: cy - 50, vx: 0, vy: -70, life: 1, decay: 1.15, size: 34, textPop: true, rot: -6, vr: 0, grav: 0, color: 'var(--accent)' });
+  }
+
+  function spawnHeartsFX() {
+    const head = PART_MAP.head;
+    const cur = currentAnchor(head);
+    const p = projCat(cur[0], cur[1] + 1.1, cur[2]);
+    for (let i = 0; i < 18; i++) {
+      particles.push({
+        x: p.x + (Math.random() - 0.5) * 120,
+        y: p.y + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 70, vy: -60 - Math.random() * 90,
+        rot: (Math.random() - 0.5) * 30, vr: (Math.random() - 0.5) * 60,
+        size: 11 + Math.random() * 10, life: 1, decay: 0.45 + Math.random() * 0.35,
+        kind: 'heart', grav: -40, color: ['#ff5d8f', '#ff87ab', '#ffb3c8', '#ff4f80'][i % 4]
+      });
+    }
+  }
+
+  function renderFX(dt) {
+    let s = '';
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const w = shockwaves[i];
+      w.r += 680 * dt; w.life -= 2.1 * dt;
+      if (w.life <= 0) { shockwaves.splice(i, 1); continue; }
+      s += `<circle cx="${f1(w.x)}" cy="${f1(w.y)}" r="${f1(w.r)}" fill="none" stroke="${w.color}" stroke-width="${f1(3*w.life)}" stroke-dasharray="10 7" opacity="${f2(Math.min(1, w.life))}"/>`;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += (p.grav || 0) * dt;
+      p.vx *= (1 - 0.8 * dt);
+      p.rot += p.vr * dt; p.life -= p.decay * dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      const op = f2(clamp(p.life, 0, 1));
+      const tr = `transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(p.rot)})"`;
+      if (p.textPop) {
+        const pop = 1 + 0.2 * Math.sin(Math.min(1, (1 - p.life) * 4) * Math.PI);
+        s += `<g transform="translate(${f1(p.x)} ${f1(p.y)}) scale(${f2(pop)}) rotate(-7)"><text x="0" y="0" text-anchor="middle" font-family="var(--font-mono), monospace" font-size="${p.size}" font-weight="900" fill="${p.color}" stroke="var(--sheet-bg)" stroke-width="6" paint-order="stroke" opacity="${op}">${p.text}</text></g>`;
+      } else if (p.kind === 'heart') {
+        const u = p.size / 10;
+        s += `<g ${tr} opacity="${op}"><path d="M0 ${f1(7*u)}C${f1(-11*u)} ${f1(-2*u)} ${f1(-6*u)} ${f1(-11*u)} 0 ${f1(-4.5*u)}C${f1(6*u)} ${f1(-11*u)} ${f1(11*u)} ${f1(-2*u)} 0 ${f1(7*u)}Z" fill="${p.color}" stroke="var(--sheet-bg)" stroke-width="1"/></g>`;
+      } else if (p.kind === 'paw') {
+        s += `<g ${tr} opacity="${op}" fill="${p.color}"><ellipse cx="0" cy="3" rx="5" ry="4"/><circle cx="-5.5" cy="-3" r="2.2"/><circle cx="-1.8" cy="-5.5" r="2.2"/><circle cx="2.2" cy="-5.5" r="2.2"/><circle cx="6" cy="-3" r="2.2"/></g>`;
+      } else if (p.kind === 'nut') {
+        s += `<g ${tr} opacity="${op}"><path d="M${-p.size} 0 L${-p.size*0.5} ${-p.size*0.86} L${p.size*0.5} ${-p.size*0.86} L${p.size} 0 L${p.size*0.5} ${p.size*0.86} L${-p.size*0.5} ${p.size*0.86}Z" fill="${p.color}" stroke="#1a2433" stroke-width="1.2"/><circle r="${p.size*0.38}" fill="var(--sheet-bg)"/></g>`;
+      } else if (p.kind === 'gear') {
+        const r = p.size, teeth = 8;
+        let pts = [];
+        for (let k = 0; k < teeth * 2; k++) {
+          const rr = k % 2 ? r * 0.72 : r;
+          const a = k / (teeth * 2) * Math.PI * 2;
+          pts.push(`${f1(Math.cos(a)*rr)} ${f1(Math.sin(a)*rr)}`);
+        }
+        s += `<g ${tr} opacity="${op}"><polygon points="${pts.join(' ')}" fill="${p.color}" stroke="#1a2433" stroke-width="1"/><circle r="${r*0.32}" fill="var(--sheet-bg)"/></g>`;
+      } else {
+        s += `<g ${tr} opacity="${op}"><rect x="${-p.size}" y="${-p.size*0.3}" width="${p.size*2}" height="${p.size*0.6}" rx="2" fill="${p.color}" stroke="#1a2433" stroke-width="1"/><rect x="${p.size*0.4}" y="${-p.size*0.55}" width="${p.size*0.5}" height="${p.size*1.1}" rx="1.5" fill="${p.color}" stroke="#1a2433" stroke-width="1"/></g>`;
+      }
+    }
+    fxLayer.innerHTML = s;
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Позиции деталей и автокадрирование
+  // ════════════════════════════════════════════════════════════════
+  const anchors = {};
+  function currentAnchor(part) {
+    let yOff = 0;
+    if (state.petBounceUntil > performance.now() && (part.id === 'head' || part.id.startsWith('ear'))) {
+      yOff = Math.abs(Math.sin(performance.now() * 0.018)) * 0.12;
+    }
+    return [
+      part.base[0] + part.dir[0] * state.explode,
+      part.base[1] + part.dir[1] * state.explode + yOff,
+      part.base[2] + part.dir[2] * state.explode
+    ];
+  }
+
+  const FLOOR_Y = -1.64;
+  let avoidRects = [];
+
+  function computeAutoFit() {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of PARTS) {
+      if (p.id === 'reactor' && state.explode < 0.04) continue;
+      const a = currentAnchor(p);
+      for (const b of p.bounds) {
+        const u = unitProj(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
+        if (u.x < minX) minX = u.x; if (u.x > maxX) maxX = u.x;
+        if (u.y < minY) minY = u.y; if (u.y > maxY) maxY = u.y;
+      }
+    }
+    const compactNames = !(state.showNames && view.W >= 940);
+    const padX = state.showLabels ? (compactNames ? (view.W < 560 ? 70 : 82) : 176) : 42;
+    const padT = 60, padB = 74;
+    const availW = Math.max(180, view.W - padX * 2);
+    const availH = Math.max(180, view.H - padT - padB);
+    const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+    const s = clamp(Math.min(availW / bw, availH / bh), 16, 115);
+    view.goalScale = s * state.userZoom;
+    view.goalCx = padX + availW / 2 - (minX + bw / 2) * view.goalScale + state.panX;
+    view.goalCy = padT + availH / 2 - (minY + bh / 2) * view.goalScale + state.panY;
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Слои чертежа: фон, пол, призрак, оси сборки, размеры, выноски
+  // ════════════════════════════════════════════════════════════════
+
+  function renderFrame() {
+    const { W, H } = view;
+    const b = 14;
+    let s = `<rect width="${W}" height="${H}" fill="var(--sheet-bg)"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#crossPat)"/>`;
+    s += `<rect x="${b}" y="${b}" width="${W - 2*b}" height="${H - 2*b}" fill="none" stroke="var(--frame-line)" stroke-width="1.6"/>`;
+    s += `<rect x="${b+5}" y="${b+5}" width="${W - 2*b - 10}" height="${H - 2*b - 10}" fill="none" stroke="var(--frame-line)" stroke-width="0.6" opacity="0.5"/>`;
+    // Приводочные кресты по углам
+    for (const [cx, cy] of [[b, b], [W - b, b], [b, H - b], [W - b, H - b]]) {
+      s += `<path d="M${cx-8} ${cy}H${cx+8}M${cx} ${cy-8}V${cy+8}" stroke="var(--accent)" stroke-width="1.4" opacity="0.8"/>`;
+    }
+    bgLayer.innerHTML = s;
+
+    // Верхний штамп справки и техтребования
+    const mono = `font-family="ui-monospace, Menlo, Consolas, monospace"`;
+    const metaText = `РАЗБОРКА ${Math.round(clamp(state.explode, 0, 1.5) * 100)}%  ·  θ ${fmtDeg(state.azim)}  ·  φ ${fmtDeg(state.elev)}`;
+    let top = `<g ${mono} fill="var(--tech)">`;
+    top += `<text x="28" y="39" font-size="12" font-weight="700" letter-spacing="1">КОТ.00.00.00 СБ</text>`;
+    top += `<text x="28" y="54" font-size="9.5" fill="var(--tech-dim)">СБОРОЧНЫЙ ЧЕРТЁЖ · ВЗРЫВ-СХЕМА</text>`;
+    top += `<text x="28" y="69" font-size="10" font-weight="700" fill="var(--accent)">${metaText}</text>`;
+    top += `</g>`;
+
+    // Подсказка по управлению: показываем по центру сверху, если есть свободное место
+    const hp = el('hintPill');
+    if (hp) {
+      hp.style.display = (W >= 900 && state.hintVisible !== false) ? '' : 'none';
+      hp.style.opacity = state.hintVisible === false ? '0' : '';
+    }
+
+    // Штамп основной надписи (вдохновлён ГОСТ 2.104)
+    const sw = Math.min(318, W - 44), sh = 86;
+    const sx = W - b - 8 - sw, sy = H - b - 8 - sh;
+    if (W > 560) {
+      const c1 = sx + sw * 0.57, c2 = sx + sw * 0.79;
+      top += `<g>`;
+      top += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="var(--sheet-bg)" stroke="var(--frame-line)" stroke-width="1.3"/>`;
+      top += `<path d="M${sx} ${sy+25}H${sx+sw}M${sx} ${sy+47}H${sx+sw}M${sx} ${sy+67}H${sx+sw}" stroke="var(--frame-line)" stroke-width="0.8"/>`;
+      top += `<path d="M${c1} ${sy+25}V${sy+sh}M${c2} ${sy+25}V${sy+sh}" stroke="var(--frame-line)" stroke-width="0.8"/>`;
+      top += `<g ${mono}>`;
+      top += `<text x="${sx+8}" y="${sy+17}" font-size="11" font-weight="700" fill="var(--text)" letter-spacing="1">КОТ.00.00.00 СБ</text>`;
+      top += `<text x="${sx+8}" y="${sy+39}" font-size="10.5" font-weight="700" fill="var(--text)">Кот обыкновенный</text>`;
+      top += `<text x="${sx+8}" y="${sy+60}" font-size="9.5" fill="var(--muted)">Взрыв-схема (Exploded view)</text>`;
+      top += `<text x="${sx+8}" y="${sy+79}" font-size="9.5" fill="var(--muted)">«МЯУ-ИНЖИНИРИНГ»</text>`;
+      top += `<text x="${c1+5}" y="${sy+36}" font-size="8" fill="var(--muted)">Масштаб</text>`;
+      top += `<text x="${c1+5}" y="${sy+44}" font-size="8" fill="none"></text>`;
+      top += `<text x="${c2+5}" y="${sy+36}" font-size="8" fill="var(--muted)">Лист</text>`;
+      top += `<text x="${(c1+c2)/2}" y="${sy+60}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1:1</text>`;
+      top += `<text x="${(c2+sx+sw)/2}" y="${sy+60}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">1</text>`;
+      top += `<text x="${(c1+c2)/2}" y="${sy+79}" text-anchor="middle" font-size="9" fill="var(--text)">М 1:1</text>`;
+      top += `<text x="${(c2+sx+sw)/2}" y="${sy+79}" text-anchor="middle" font-size="8.5" fill="var(--muted)">2026</text>`;
+      top += `</g></g>`;
+    }
+
+    // Технические требования (только на широких листах)
+    if (W >= 1020) {
+      const tx = 26, ty = H - b - 116;
+      top += `<rect x="${tx-8}" y="${ty-14}" width="302" height="112" rx="4" fill="var(--sheet-bg)" fill-opacity="0.88"/>`;
+      top += `<g ${mono}>`;
+      top += `<text x="${tx}" y="${ty}" font-size="10" font-weight="700" fill="var(--tech)" letter-spacing="0.5">ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ</text>`;
+      const lines = [
+        '1. Сборку вести на сухом и сытом коте.',
+        '2. Усилие прижатия лап — не более 3 тушек.',
+        '3. Пурр-реактор (08) пускать после сборки',
+        '    ошейника (06) и проверки почесыванием.',
+        '4. Не гладить против шерсти.'
+      ];
+      lines.forEach((l, i) => {
+        top += `<text x="${tx}" y="${ty + 17 + i*16}" font-size="9.8" fill="var(--tech-dim)">${l}</text>`;
+      });
+      top += `</g>`;
+    }
+    sheetTopLayer.innerHTML = top;
+
+    // Зоны, куда нельзя ставить выноски
+    avoidRects = [
+      { x: 20, y: 20, w: 235, h: 56 },
+      { x: W - 128, y: 20, w: 108, h: 108 }
+    ];
+    if (W > 560) avoidRects.push({ x: sx - 6, y: sy - 6, w: sw + 12, h: sh + 12 });
+    if (W >= 1020) avoidRects.push({ x: 16, y: H - b - 134, w: 318, h: 126 });
+    if (state.showDims && state.explode > 0.04) avoidRects.push({ x: Math.max(30, W*0.2), y: H - 48, w: Math.min(W*0.5, W - 380), h: 34 });
+  }
+
+  function renderFloorAndShadows() {
+    const step = 0.8;
+    let s = '';
+    const span = 6.4;
+    for (let i = -8; i <= 8; i++) {
+      const v = i * step;
+      const major = i % 2 === 0;
+      const p1 = projCat(v, FLOOR_Y, -span), p2 = projCat(v, FLOOR_Y, span);
+      const q1 = projCat(-span, FLOOR_Y, v), q2 = projCat(span, FLOOR_Y, v);
+      const op = major ? 1 : 0.5;
+      s += `<line x1="${f1(p1.x)}" y1="${f1(p1.y)}" x2="${f1(p2.x)}" y2="${f1(p2.y)}" stroke="var(--floor-line)" stroke-width="1" opacity="${op}"/>`;
+      s += `<line x1="${f1(q1.x)}" y1="${f1(q1.y)}" x2="${f1(q2.x)}" y2="${f1(q2.y)}" stroke="var(--floor-line)" stroke-width="1" opacity="${op}"/>`;
+    }
+    // Мягкие тени на полу от деталей
+    for (const p of PARTS) {
+      if (p.id === 'reactor' && state.explode < 0.04) continue;
+      const a = currentAnchor(p);
+      const sp = projCat(a[0], FLOOR_Y, a[2]);
+      const height = Math.max(0, a[1] - FLOOR_Y);
+      const op = clamp(0.42 / (1 + height * 0.55), 0.05, 0.4) * (p.id === 'reactor' ? smoothstep(0.03, 0.2, state.explode) : 1);
+      const rad = p.shadowR * view.scale * (1 + height * 0.04);
+      s += `<ellipse cx="${f1(sp.x)}" cy="${f1(sp.y)}" rx="${f1(rad * 1.15)}" ry="${f1(Math.max(2, rad * 0.52))}" fill="url(#gFloorShadow)" opacity="${f2(op)}"/>`;
+    }
+    floorLayer.innerHTML = s;
+  }
+
+  function renderGhostAndGuides() {
+    const t = state.explode;
+    // Контур сборки (фантомные линии)
+    if (state.showGhost && t > 0.02) {
+      ghostLayer.style.opacity = f2(smoothstep(0.02, 0.18, t));
+      let gHtml = '';
+      for (const p of PARTS) {
+        if (p.id === 'reactor') continue;
+        const A = createPartContext(p, p.base, 0, true);
+        p.draw(A);
+        gHtml += A.finish();
+      }
+      ghostLayer.innerHTML = gHtml;
+      ghostLayer.style.display = '';
+    } else {
+      ghostLayer.style.display = 'none';
+    }
+
+    // Осевые линии сборки (штрихпунктир ГОСТ) + крестики посадочных мест
+    const guideOp = smoothstep(0, 0.1, t);
+    if (state.showGuides && guideOp > 0.01) {
+      let s = `<g opacity="${f2(guideOp)}">`;
+      for (const p of PARTS) {
+        if (p.isDatum) continue;
+        const alpha = p.id === 'reactor' ? smoothstep(0.03, 0.17, t) : 1;
+        if (alpha < 0.02) continue;
+        const cur = currentAnchor(p);
+        const gl = p.guide || [0, 0, 0];
+        const asmW = [p.base[0] + gl[0], p.base[1] + gl[1], p.base[2] + gl[2]];
+        const dl = Math.hypot(p.dir[0], p.dir[1], p.dir[2]) || 1;
+        const dirN = [p.dir[0] / dl, p.dir[1] / dl, p.dir[2] / dl];
+        // Линия проходит от посадочного места через текущую деталь и выступает за неё
+        const ext = 0.65;
+        const endW = [cur[0] + gl[0] + dirN[0] * ext, cur[1] + gl[1] + dirN[1] * ext, cur[2] + gl[2] + dirN[2] * ext];
+        const a1 = projCat(asmW[0], asmW[1], asmW[2]);
+        const a2 = projCat(endW[0], endW[1], endW[2]);
+        const op = 0.72 * alpha;
+        s += `<line x1="${f1(a1.x)}" y1="${f1(a1.y)}" x2="${f1(a2.x)}" y2="${f1(a2.y)}" stroke="var(--tech)" stroke-width="1.2" stroke-dasharray="8 3.5 1.5 3.5" opacity="${f2(op)}"/>`;
+        s += `<path d="M${f1(a1.x-4.5)} ${f1(a1.y)}H${f1(a1.x+4.5)}M${f1(a1.x)} ${f1(a1.y-4.5)}V${f1(a1.y+4.5)}" stroke="var(--accent)" stroke-width="1.4" opacity="${f2(0.85*alpha)}"/>`;
+      }
+      s += `</g>`;
+      guidesLayer.innerHTML = s;
+      guidesLayer.style.display = '';
+    } else {
+      guidesLayer.style.display = 'none';
+    }
+  }
+
+  function renderDims() {
+    if (!state.showDims || state.explode < 0.04) {
+      dimLayer.innerHTML = '';
+      return;
+    }
+    // Общий габаритный размер по ширине текущей разнесённой схемы
+    let minX = Infinity, maxX = -Infinity;
+    for (const p of PARTS) {
+      if (p.id === 'reactor' && state.explode < 0.1) continue;
+      const a = currentAnchor(p);
+      for (const b of p.bounds) {
+        const pr = projCat(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
+        if (pr.x < minX) minX = pr.x;
+        if (pr.x > maxX) maxX = pr.x;
+      }
+    }
+    const yDim = view.H - 26;
+    const stampLeft = view.W > 560 ? (view.W - 22 - Math.min(318, view.W - 44)) : (view.W - 40);
+    const x2 = Math.max(150, Math.min(stampLeft - 18, Math.max(maxX, view.W * 0.58)));
+    const x1 = Math.max(45, Math.min(minX, x2 - 120));
+    const spanMm = Math.round((x2 - x1) / view.scale * 100);
+    const mid = (x1 + x2) / 2;
+    let s = `<g stroke="var(--tech)" stroke-width="1" opacity="0.78">`;
+    s += `<line x1="${f1(x1)}" y1="${f1(yDim-10)}" x2="${f1(x1)}" y2="${f1(yDim+6)}"/>`;
+    s += `<line x1="${f1(x2)}" y1="${f1(yDim-10)}" x2="${f1(x2)}" y2="${f1(yDim+6)}"/>`;
+    s += `<line x1="${f1(x1)}" y1="${f1(yDim)}" x2="${f1(x2)}" y2="${f1(yDim)}"/>`;
+    s += `<path d="M${f1(x1)} ${f1(yDim)}l9 -3.5v7Z" fill="var(--tech)"/><path d="M${f1(x2)} ${f1(yDim)}l-9 -3.5v7Z" fill="var(--tech)"/>`;
+    s += `</g>`;
+    s += `<rect x="${f1(mid - 74)}" y="${yDim - 10}" width="148" height="19" rx="4" fill="var(--sheet-bg)"/>`;
+    s += `<text x="${f1(mid)}" y="${yDim + 4}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="var(--tech)">ГАБАРИТ ${spanMm} мм</text>`;
+    dimLayer.innerHTML = s;
+  }
+
+  function renderGizmo() {
+    const gx = view.W - 74, gy = 74;
+    const axes = [
+      { v: [1, 0, 0], col: '#ff6b6b', label: 'X' },
+      { v: [0, 1, 0], col: '#6bcb77', label: 'Y' },
+      { v: [0, 0, 1], col: '#4d96ff', label: 'Z' }
+    ].map(a => {
+      const sx = a.v[0]*cam.R[0] + a.v[1]*cam.R[1] + a.v[2]*cam.R[2];
+      const sy = -(a.v[0]*cam.U[0] + a.v[1]*cam.U[1] + a.v[2]*cam.U[2]);
+      return { ...a, sx, sy };
+    });
+    let s = `<circle cx="${gx}" cy="${gy}" r="44" fill="var(--label-bg)" stroke="var(--frame-line)" stroke-width="1.2"/>`;
+    s += `<circle cx="${gx}" cy="${gy}" r="36" fill="none" stroke="var(--frame-line)" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.6"/>`;
+    // Сначала отрицательные полуоси
+    for (const a of axes) {
+      s += `<line x1="${gx}" y1="${gy}" x2="${f1(gx - a.sx*18)}" y2="${f1(gy - a.sy*18)}" stroke="${a.col}" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.38"/>`;
+    }
+    axes.sort((a, b) => (a.v[0]*cam.F[0]+a.v[1]*cam.F[1]+a.v[2]*cam.F[2]) - (b.v[0]*cam.F[0]+b.v[1]*cam.F[1]+b.v[2]*cam.F[2]));
+    for (const a of axes) {
+      const ex = gx + a.sx * 28, ey = gy + a.sy * 28;
+      s += `<line x1="${gx}" y1="${gy}" x2="${f1(ex)}" y2="${f1(ey)}" stroke="${a.col}" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="8" fill="${a.col}"/>`;
+      s += `<text x="${f1(ex)}" y="${f1(ey + 3.6)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="800" fill="#102033">${a.label}</text>`;
+    }
+    s += `<circle cx="${gx}" cy="${gy}" r="2.5" fill="var(--label-text)"/>`;
+    return s;
+  }
+
+  // Выноски с разрешением коллизий и обходом штампов
+  function renderLeadersAndHalo(activeId) {
+    const { W, H } = view;
+
+    // Собираем точные экранные габариты и точки границ деталей
+    const geom = {};
+    let allMinX = Infinity, allMaxX = -Infinity, allMinY = Infinity, allMaxY = -Infinity;
+    for (const p of PARTS) {
+      if (p.id === 'reactor' && state.explode < 0.04) continue;
+      const a = currentAnchor(p);
+      const pts = p.bounds.map(b => projCat(a[0] + b[0], a[1] + b[1], a[2] + b[2]));
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of pts) {
+        if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x;
+        if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y;
+      }
+      geom[p.id] = { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+      if (x0 < allMinX) allMinX = x0; if (x1 > allMaxX) allMaxX = x1;
+      if (y0 < allMinY) allMinY = y0; if (y1 > allMaxY) allMaxY = y1;
+    }
+
+    // Подсветка выбранной/наведённой детали (уголки CAD)
+    let haloSvg = '';
+    const hb = activeId && geom[activeId];
+    if (hb) {
+      const pad = 9;
+      const x = hb.x0 - pad, y = hb.y0 - pad, w = (hb.x1 - hb.x0) + pad * 2, h = (hb.y1 - hb.y0) + pad * 2;
+      const L = clamp(Math.min(w, h) * 0.25, 10, 20);
+      haloSvg += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="12" fill="var(--accent)" fill-opacity="0.07" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.75"/>`;
+      haloSvg += `<path d="M${f1(x)} ${f1(y+L)}V${f1(y)}H${f1(x+L)} M${f1(x+w-L)} ${f1(y)}H${f1(x+w)}V${f1(y+L)} M${f1(x+w)} ${f1(y+h-L)}V${f1(y+h)}H${f1(x+w-L)} M${f1(x+L)} ${f1(y+h)}H${f1(x)}V${f1(y+h-L)}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
+    haloLayer.innerHTML = haloSvg;
+
+    if (!state.showLabels) {
+      leadersLayer.innerHTML = renderGizmo();
+      return;
+    }
+
+    // Классические инженерные колонки выносок слева и справа от сцены.
+    // Плашки каждой колонки сортируются по высоте детали и выстраиваются с шагом >= высоты плашки:
+    //  • плашки никогда не перекрывают друг друга;
+    //  • плашки стоят в полях листа за пределами деталей, штампа, техтребований и гизмо;
+    //  • одинаковый порядок плашек и точек на деталях исключает пересечения выносок.
+    const useNames = state.showNames && W >= 940;
+    const items = [];
+    for (const p of PARTS) {
+      const g = geom[p.id];
+      if (!g) continue;
+      const labelText = `${p.num} ${p.short}`;
+      const lw = useNames ? Math.ceil(34 + labelText.length * 6.25) : 32;
+      const lh = useNames ? 27 : 29;
+      items.push({ p, ...g, lw, lh, showName: useNames, labelText, x: g.cx, y: g.cy });
+    }
+    if (!items.length) {
+      leadersLayer.innerHTML = renderGizmo();
+      return;
+    }
+
+    const sceneCx = (allMinX + allMaxX) / 2;
+    let left = [], right = [];
+    for (const it of items) {
+      const dx = it.cx - sceneCx;
+      const side = Math.abs(dx) < 6 ? (parseInt(it.p.num, 10) % 2 ? -1 : 1) : (dx < 0 ? -1 : 1);
+      it.side = side;
+      (side < 0 ? left : right).push(it);
+    }
+    // Балансируем количество в колонках (разница не более 2) для равномерного шага
+    const balance = () => {
+      while (left.length - right.length > 2) {
+        left.sort((a, b) => Math.abs(a.cx - sceneCx) - Math.abs(b.cx - sceneCx));
+        const m = left.shift(); m.side = 1; right.push(m);
+      }
+      while (right.length - left.length > 2) {
+        right.sort((a, b) => Math.abs(a.cx - sceneCx) - Math.abs(b.cx - sceneCx));
+        const m = right.shift(); m.side = -1; left.push(m);
+      }
+    };
+    balance();
+
+    // Верхний предел колонки — ниже мета-блока (слева) и ниже гизмо (справа)
+    let metaBottom = 66, gizmoBottom = 120, bottomClear = H - 40;
+    for (const r of avoidRects) {
+      if (r.w >= 100 && r.w <= 260 && r.y <= 26 && r.x < W * 0.4) metaBottom = Math.max(metaBottom, r.y + r.h);
+      if (r.y <= 26 && r.x > W * 0.6) gizmoBottom = Math.max(gizmoBottom, r.y + r.h);
+      if (r.y > H * 0.5) bottomClear = Math.min(bottomClear, r.y - 10);
+    }
+
+    function placeColumn(arr, side) {
+      if (!arr.length) return;
+      arr.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+      const topEdge = (side < 0 ? metaBottom : gizmoBottom) + 14;
+      const botEdge = bottomClear;
+      const availH = Math.max(40, botEdge - topEdge);
+      const needSum = arr.reduce((s, it) => s + it.lh, 0) + (arr.length - 1) * 10;
+      // Желаемый шаг — с воздухом; если деталей много, сжимаем интервал, но не меньше высоты плашки + 4px
+      const stepMin = Math.max(...arr.map(i => i.lh)) + 6;
+      const pitchIdeal = needSum <= availH ? (availH / arr.length) : stepMin;
+      const pitch = Math.max(Math.min(pitchIdeal, 86), Math.min(stepMin, availH / arr.length));
+      const blockH = (arr.length - 1) * pitch;
+      // Центрируем блок в доступном коридоре, смещая к средней высоте своих деталей
+      const meanCy = arr.reduce((s, it) => s + it.cy, 0) / arr.length;
+      const maxStart = botEdge - blockH - 10;
+      const minStart = topEdge;
+      const startCenter = clamp(meanCy - (blockH) * 0.5 + 6, minStart + lhHalf(arr), Math.max(minStart + lhHalf(arr), maxStart - lhHalf(arr)));
+      let y0 = clamp(startCenter - blockH * 0.5, minStart, Math.max(minStart, botEdge - blockH - 14));
+      arr.forEach((it, i) => {
+        const top = y0 + i * pitch;
+        it.y = top + it.lh / 2;
+        it.x = side < 0 ? (28 + it.lw / 2) : (W - 28 - it.lw / 2);
+      });
+    }
+    function lhHalf(arr) { return Math.max(...arr.map(i => i.lh)) / 2; }
+
+    placeColumn(left, -1);
+    placeColumn(right, 1);
+
+    // Рисуем выноски с классической «полкой» (локоть у плашки) или прямой — по чистоте
+    let s = '';
+    for (const it of items) {
+      const isAct = it.p.id === activeId;
+      const borderCol = isAct ? 'var(--accent)' : 'var(--label-border)';
+      const side = it.side; // -1 слева, +1 справа
+
+      // Точка на детали по направлению к своей колонке (горизонтальный луч от центра детали к плашке)
+      const vx = it.x - it.cx, vy = it.y - it.cy;
+      const vl = Math.hypot(vx, vy) || 1, ux = vx / vl, uy = vy / vl;
+      const rX = Math.max(12, (it.x1 - it.x0) * 0.42), rY = Math.max(12, (it.y1 - it.y0) * 0.42);
+      const rEll = 1 / Math.hypot(ux / rX, uy / rY);
+      const px = it.cx + ux * rEll, py = it.cy + uy * rEll;
+
+      // Внутренний край плашки
+      const innerX = side < 0 ? (it.x + it.lw/2) : (it.x - it.lw/2);
+      const connY = clamp(py, it.y - it.lh/2 + 4, it.y + it.lh/2 - 4);
+      // Локоть: короткая горизонтальная полка от плашки, затем линия к точке на детали
+      const shelf = 16;
+      const kneeX = innerX + side * shelf;
+      const dLine = `M${f1(px)} ${f1(py)}L${f1(kneeX)} ${f1(connY)}L${f1(innerX)} ${f1(connY)}`;
+      const lineCol = isAct ? 'var(--accent)' : 'var(--tech)';
+      const lOp = isAct ? '1' : '0.85';
+      s += `<g opacity="${isAct || !activeId ? '1' : '0.45'}">`;
+      s += `<path d="${dLine}" fill="none" stroke="var(--sheet-bg)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+      s += `<path d="${dLine}" fill="none" stroke="${lineCol}" stroke-width="${isAct ? 2 : 1.35}" stroke-linecap="round" stroke-linejoin="round" opacity="${lOp}"/>`;
+      s += `<circle cx="${f1(px)}" cy="${f1(py)}" r="${isAct ? 4 : 3.1}" fill="${isAct ? 'var(--accent)' : 'var(--label-bg)'}" stroke="${lineCol}" stroke-width="1.8"/>`;
+
+      const x = f1(it.x - it.lw/2), y = f1(it.y - it.lh/2), w = f1(it.lw), h = f1(it.lh);
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${it.showName ? '13.5' : '14.5'}" fill="var(--label-bg)" stroke="${borderCol}" stroke-width="${isAct ? 2.2 : 1.35}"/>`;
+      if (it.showName) {
+        const nx = it.x - it.lw/2 + 14.5, ny = it.y;
+        s += `<circle cx="${f1(nx)}" cy="${f1(ny)}" r="10" fill="${isAct ? 'var(--accent)' : 'none'}" stroke="${borderCol}" stroke-width="1.3"/>`;
+        s += `<text x="${f1(nx)}" y="${f1(ny + 3.5)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.6" font-weight="800" fill="${isAct ? 'var(--accent-ink)' : 'var(--label-text)'}">${it.p.num}</text>`;
+        s += `<text x="${f1(nx + 15)}" y="${f1(ny + 3.8)}" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="600" fill="var(--label-text)">${it.p.short}</text>`;
+      } else {
+        s += `<text x="${f1(it.x)}" y="${f1(it.y + 3.9)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800" fill="${isAct ? 'var(--accent)' : 'var(--label-text)'}">${it.p.num}</text>`;
+      }
+      s += `</g>`;
+    }
+    leadersLayer.innerHTML = s + renderGizmo();
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Главный проход рендера сцены
+  // ════════════════════════════════════════════════════════════════
+  function renderScene(now, dt) {
+    updateCameraBasis(state.azim, state.elev);
+    computeAutoFit();
+
+    // Плавное приближение кадрирования
+    const settling = Math.abs(view.goalScale - view.scale) > 0.05 ||
+                     Math.abs(view.goalCx - view.cx) > 0.2 ||
+                     Math.abs(view.goalCy - view.cy) > 0.2;
+    const k = stillMode || settling === false ? 1 : 1 - Math.exp(-dt * 10);
+    if (stillMode) {
+      view.scale = view.goalScale; view.cx = view.goalCx; view.cy = view.goalCy;
+    } else {
+      view.scale += (view.goalScale - view.scale) * k;
+      view.cx += (view.goalCx - view.cx) * k;
+      view.cy += (view.goalCy - view.cy) * k;
+    }
+
+    renderFrame();
+    renderFloorAndShadows();
+    renderGhostAndGuides();
+    renderDims();
+
+    const activeId = state.pinnedId || state.hoveredId;
+
+    // Глубинная сортировка деталей (алгоритм художника)
+    const ordered = PARTS.map(p => {
+      const a = currentAnchor(p);
+      // Центр масс детали для сортировки (у хвоста смещаем ближе к середине кривой)
+      let cOff = [0, 0, 0];
+      if (p.id === 'tail') cOff = [1.1, 0.3, -0.45];
+      if (p.id === 'head') cOff = [0, 0, 0.1];
+      const cx = a[0] + cOff[0], cy = a[1] + cOff[1], cz = a[2] + cOff[2];
+      const depth = cx * cam.F[0] + cy * cam.F[1] + cz * cam.F[2];
+      return { p, a, depth };
+    });
+    ordered.sort((u, v) => u.depth - v.depth);
+
+    for (const { p, a } of ordered) {
+      const g = partGroups[p.id];
+      partsLayer.appendChild(g); // перестановка в порядке отрисовки
+      if (p.id === 'reactor' && state.explode < 0.025) {
+        g.innerHTML = '';
+        g.style.display = 'none';
+        continue;
+      }
+      g.style.display = '';
+      const A = createPartContext(p, a, state.explode, false);
+      p.draw(A);
+      g.innerHTML = A.finish();
+      g.classList.toggle('is-dim', !!activeId && activeId !== p.id);
+    }
+
+    renderLeadersAndHalo(activeId);
+  }
+
+  function fmtDeg(rad) {
+    let d = Math.round(rad / DEG);
+    d = ((d % 360) + 360) % 360;
+    if (d > 180) d -= 360;
+    return (d < 0 ? '−' : '+') + Math.abs(d) + '°';
+  }
+
+
+
+  // ════════════════════════════════════════════════════════════════
+  //  UI: BOM, карточка детали, контролы, синхронизация
+  // ════════════════════════════════════════════════════════════════
+  function buildBOM() {
+    const list = el('bomList');
+    list.innerHTML = PARTS.map(p => `
+      <div class="bom-row" data-row="${p.id}" tabindex="0" role="button" aria-label="${p.num} ${p.name}">
+        <div class="r-num">${p.num}</div>
+        <div>
+          <div class="r-title">${p.name}</div>
+          <div class="r-sub">${p.code} · ${p.mass}</div>
+        </div>
+        <div class="swatch" style="background:${p.color}"></div>
+      </div>`).join('');
+
+    list.querySelectorAll('.bom-row').forEach(row => {
+      const id = row.dataset.row;
+      row.addEventListener('mouseenter', () => { state.hoveredId = id; state.dirty = true; });
+      row.addEventListener('mouseleave', () => { if (state.hoveredId === id) state.hoveredId = null; state.dirty = true; });
+      row.addEventListener('focus', () => { state.hoveredId = id; state.dirty = true; });
+      row.addEventListener('blur', () => { if (state.hoveredId === id) state.hoveredId = null; state.dirty = true; });
+      row.addEventListener('click', () => togglePin(id));
+      row.addEventListener('keydown', e => { if (e.key === 'Enter') togglePin(id); });
+    });
+  }
+
+  let lastCardKey = null;
+  function renderInfoCard() {
+    const activeId = state.pinnedId || state.hoveredId;
+    const isPinned = !!state.pinnedId && activeId === state.pinnedId;
+    const key = `${activeId || 'none'}-${isPinned}`;
+    // Подсветка строк спецификации обновляется всегда
+    document.querySelectorAll('.bom-row').forEach(r => {
+      const id = r.dataset.row;
+      r.classList.toggle('is-active', id === activeId);
+    });
+    if (key === lastCardKey) return;
+    lastCardKey = key;
+
+    const box = el('infoCard');
+    if (activeId && PART_MAP[activeId]) {
+      const p = PART_MAP[activeId];
+      box.innerHTML = `
+        <div class="ic-top">
+          <div class="ic-num">${p.num}</div>
+          <div>
+            <h3 class="ic-title">${p.name}</h3>
+            <div class="ic-code">${p.code} · ${p.cat}${isPinned ? ' · закреплено' : ''}</div>
+          </div>
+          ${isPinned ? `<button class="ic-close" id="btnUnpin" title="Открепить карточку">×</button>` : ''}
+        </div>
+        <p class="ic-desc">${p.desc}</p>
+        <div class="ic-specs"><span>Масса: <b>${p.mass}</b></span><span>Материал: <b>${p.mat}</b></span></div>
+        <div class="ic-note"><b>Монтаж:</b> ${p.note}</div>`;
+      const btnU = document.getElementById('btnUnpin');
+      if (btnU) btnU.addEventListener('click', () => { state.pinnedId = null; state.dirty = true; });
+    } else {
+      box.innerHTML = `
+        <div class="ic-top">
+          <div class="ic-num ic-num-neutral">🐈</div>
+          <div>
+            <h3 class="ic-title">Felis catus · Сводка изделия</h3>
+            <div class="ic-code">ГОСТ МЯУ-2026 · Масса ~4.2 кг · 13 позиций</div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat-row"><span>Пушистость корпуса</span><span class="stat-val">98%</span><div class="bar"><i style="width:98%"></i></div></div>
+          <div class="stat-row"><span>Готовность мурчать</span><span class="stat-val">26 Гц</span><div class="bar"><i style="width:86%"></i></div></div>
+          <div class="stat-row"><span>Любопытство</span><span class="stat-val">100%</span><div class="bar"><i style="width:100%"></i></div></div>
+          <div class="stat-row"><span>Выполнение команд</span><span class="stat-val">4%</span><div class="bar"><i style="width:4%"></i></div></div>
+        </div>
+        <div class="ic-hint">Наведите на деталь или строку спецификации — покажу паспорт узла. Клик — закрепить.</div>`;
+    }
+  }
+
+  function togglePin(id) {
+    if (state.pinnedId === id) state.pinnedId = null;
+    else { state.pinnedId = id; playBlip(520); }
+    state.dirty = true;
+  }
+
+  function syncControlsUI() {
+    const pct = clamp(state.explode, 0, 1.5) * 100;
+    const sliderVal = clamp(pct, 0, 100);
+    const rngE = el('rngExplode');
+    rngE.value = sliderVal;
+    rngE.style.setProperty('--fill', sliderVal + '%');
+    el('outExplode').textContent = Math.round(pct) + '%';
+
+    const azDeg = (((state.azim / DEG + 180) % 360) + 360) % 360 - 180;
+    const rngA = el('rngAzim');
+    rngA.value = azDeg;
+    rngA.style.setProperty('--fill', ((azDeg + 180) / 360 * 100) + '%');
+    el('outAzim').textContent = (azDeg < 0 ? '−' : '') + Math.abs(Math.round(azDeg)) + '°';
+
+    const elDeg = state.elev / DEG;
+    const rngEl = el('rngElev');
+    rngEl.value = elDeg;
+    rngEl.style.setProperty('--fill', ((elDeg + 16) / 81 * 100) + '%');
+    el('outElev').textContent = Math.round(elDeg) + '°';
+
+    const zPct = state.userZoom * 100;
+    const rngZ = el('rngZoom');
+    rngZ.value = clamp(zPct, 55, 190);
+    rngZ.style.setProperty('--fill', ((clamp(zPct, 55, 190) - 55) / 135 * 100) + '%');
+    el('outZoom').textContent = Math.round(zPct) + '%';
+
+    el('chipAuto').classList.toggle('on', state.autoRotate);
+    el('chipLabels').classList.toggle('on', state.showLabels);
+    el('chipNames').classList.toggle('on', state.showNames);
+    el('chipGuides').classList.toggle('on', state.showGuides);
+    el('chipGhost').classList.toggle('on', state.showGhost);
+    el('chipDims').classList.toggle('on', state.showDims);
+  }
+
+  function setExplodeTarget(target, boom = false) {
+    state.eTarget = clamp(target, 0, 1);
+    state.springActive = true;
+    if (boom) {
+      state.springK = 135; state.springC = 11;
+      state.ev = Math.max(state.ev, 4.5) + 4.8;
+      // Реакция кота на взрыв
+      if (state.mood !== 'shock') state.prevMood = state.mood === 'shock' ? 'normal' : state.mood;
+      state.mood = 'shock';
+      state.moodUntil = performance.now() + 1500;
+      const headPos = projCat(0, 1.6, 0);
+      spawnBoomFX(headPos.x, headPos.y);
+      playBoing();
+    } else {
+      state.springK = 105; state.springC = 18;
+    }
+    state.dirty = true;
+  }
+
+  function doBoom() { state.pinnedId = null; setExplodeTarget(1, true); }
+
+  function doPet() {
+    state.pinnedId = null;
+    state.mood = 'happy';
+    state.moodUntil = performance.now() + 3400;
+    state.petBounceUntil = performance.now() + 1400;
+    spawnHeartsFX();
+    playPurr(2.3);
+    state.dirty = true;
+    showToast('Мррр-ррр… Пурр-реактор вышел на режим 26 Гц');
+  }
+
+  function resetView() {
+    state.azim = -28 * DEG;
+    state.elev = 18 * DEG;
+    state.userZoom = 1;
+    state.panX = 0; state.panY = 0;
+    state.autoRotate = false;
+    state.pinnedId = null; state.hoveredId = null;
+    if (state.mood === 'shock') state.mood = 'normal';
+    setExplodeTarget(0.78, false);
+    state.dirty = true;
+  }
+
+  function setTheme(t) {
+    state.theme = t;
+    document.body.dataset.theme = t;
+    el('themeLabel').textContent = t === 'blueprint' ? 'Бумага' : 'Синька';
+    state.dirty = true;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ── Привязка кнопок и слайдеров ────────────────────────────────
+  el('btnAssemble').addEventListener('click', () => { setExplodeTarget(0, false); playBlip(420); });
+  el('btnFullExplode').addEventListener('click', () => { setExplodeTarget(1, false); playBlip(720); });
+  el('btnBoom').addEventListener('click', doBoom);
+  el('btnPet').addEventListener('click', doPet);
+  el('btnReset').addEventListener('click', resetView);
+  el('btnTheme').addEventListener('click', () => setTheme(state.theme === 'blueprint' ? 'paper' : 'blueprint'));
+  el('btnSound').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+    if (state.soundOn) playBlip(660);
+  });
+
+  el('rngExplode').addEventListener('input', e => {
+    const v = parseFloat(e.target.value) / 100;
+    state.explode = v; state.eTarget = v; state.ev = 0; state.springActive = false;
+    state.dirty = true;
+  });
+  el('rngAzim').addEventListener('input', e => {
+    state.azim = parseFloat(e.target.value) * DEG;
+    state.autoRotate = false;
+    state.dirty = true;
+  });
+  el('rngElev').addEventListener('input', e => {
+    state.elev = parseFloat(e.target.value) * DEG;
+    state.dirty = true;
+  });
+  el('rngZoom').addEventListener('input', e => {
+    state.userZoom = parseFloat(e.target.value) / 100;
+    state.dirty = true;
+  });
+
+  el('chipAuto').addEventListener('click', () => { state.autoRotate = !state.autoRotate; state.dirty = true; });
+  el('chipLabels').addEventListener('click', () => { state.showLabels = !state.showLabels; state.dirty = true; });
+  el('chipNames').addEventListener('click', () => { state.showNames = !state.showNames; state.dirty = true; });
+  el('chipGuides').addEventListener('click', () => { state.showGuides = !state.showGuides; state.dirty = true; });
+  el('chipGhost').addEventListener('click', () => { state.showGhost = !state.showGhost; state.dirty = true; });
+  el('chipDims').addEventListener('click', () => { state.showDims = !state.showDims; state.dirty = true; });
+
+  // Модальное окно помощи
+  const helpModal = el('helpModal');
+  el('btnHelp').addEventListener('click', () => { helpModal.hidden = false; });
+  el('btnCloseHelp').addEventListener('click', () => { helpModal.hidden = true; });
+  el('btnPetFromHelp').addEventListener('click', () => { helpModal.hidden = true; doPet(); });
+  helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.hidden = true; });
+
+  // ── Мышь/тач на холсте ─────────────────────────────────────────
+  const tooltip = el('tooltip');
+  let drag = null;
+  let downPartId = null;
+
+  partsLayer.addEventListener('pointerover', e => {
+    if (drag) return;
+    const g = e.target.closest('[data-part]');
+    state.hoveredId = g ? g.dataset.part : null;
+    state.dirty = true;
+  });
+  partsLayer.addEventListener('pointerout', e => {
+    if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('[data-part]')) {
+      state.hoveredId = null;
+      state.dirty = true;
+    }
+  });
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.modal')) return;
+    const g = e.target.closest && e.target.closest('[data-part]');
+    downPartId = g ? g.dataset.part : null;
+    drag = {
+      id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+      az0: state.azim, el0: state.elev, px0: state.panX, py0: state.panY,
+      moved: 0, pan: e.button === 2 || e.shiftKey || e.button === 1
+    };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+    tooltip.hidden = true;
+    if (state.hintVisible !== false) { state.hintVisible = false; }
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.moved += Math.hypot(dx, dy);
+      drag.x = e.clientX; drag.y = e.clientY;
+      if (drag.pan) {
+        state.panX = drag.px0 + (e.clientX - drag.x0);
+        state.panY = drag.py0 + (e.clientY - drag.y0);
+      } else {
+        state.azim = drag.az0 + (e.clientX - drag.x0) * 0.0075;
+        state.elev = clamp(drag.el0 + (e.clientY - drag.y0) * 0.0055, -0.28, 1.12);
+        if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) state.autoRotate = false;
+      }
+      state.dirty = true;
+      return;
+    }
+    // Курсорный тултип
+    const g = e.target.closest && e.target.closest('[data-part]');
+    const id = g ? g.dataset.part : null;
+    if (state.hoveredId !== id) { state.hoveredId = id; state.dirty = true; }
+    stage.style.cursor = id ? 'pointer' : 'grab';
+    if (id && PART_MAP[id]) {
+      const p = PART_MAP[id];
+      tooltip.innerHTML = `<div class="tt-code">${p.num} · ${p.code}</div><div class="tt-name">${p.name}</div><div class="tt-sub">${p.cat} · ${p.mass}</div>`;
+      tooltip.hidden = false;
+      const tw = 240, th = 76;
+      tooltip.style.left = Math.min(window.innerWidth - tw - 12, e.clientX + 16) + 'px';
+      tooltip.style.top = Math.min(window.innerHeight - th - 12, e.clientY + 16) + 'px';
+    } else {
+      tooltip.hidden = true;
+    }
+  });
+
+  function endPointer(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const wasClick = drag.moved < 6 && !drag.pan;
+    stage.classList.remove('dragging');
+    try { stage.releasePointerCapture(e.pointerId); } catch {}
+    drag = null;
+    if (wasClick) {
+      if (downPartId) togglePin(downPartId);
+      else { state.pinnedId = null; state.dirty = true; }
+    }
+    downPartId = null;
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  stage.addEventListener('pointerleave', () => {
+    if (!drag) { state.hoveredId = null; tooltip.hidden = true; state.dirty = true; }
+  });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  stage.addEventListener('dblclick', e => {
+    if (!e.target.closest('[data-part]')) resetView();
+  });
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.userZoom = clamp(state.userZoom * Math.exp(-e.deltaY * 0.0012), 0.55, 1.9);
+    state.dirty = true;
+  }, { passive: false });
+
+  // ── Клавиатура ─────────────────────────────────────────────────
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') {
+      e.preventDefault();
+      const target = state.eTarget > 0.3 ? 0 : 0.85;
+      setExplodeTarget(target, false);
+    } else if (k === 'e' || k === 'у') doBoom();
+    else if (k === 'r' || k === 'к') resetView();
+    else if (k === 'l' || k === 'д') { state.showLabels = !state.showLabels; state.dirty = true; }
+    else if (k === 'n' || k === 'т') { state.showNames = !state.showNames; state.dirty = true; }
+    else if (k === 'g' || k === 'п') { state.showGuides = !state.showGuides; state.dirty = true; }
+    else if (k === 'a' || k === 'ф') { state.autoRotate = !state.autoRotate; state.dirty = true; }
+    else if (k === 'b' || k === 'и') setTheme(state.theme === 'blueprint' ? 'paper' : 'blueprint');
+    else if (k === 'escape') {
+      if (!helpModal.hidden) helpModal.hidden = true;
+      else { state.pinnedId = null; state.dirty = true; }
+    } else if (k === 'arrowleft') { state.azim -= 6 * DEG; state.autoRotate = false; state.dirty = true; e.preventDefault(); }
+    else if (k === 'arrowright') { state.azim += 6 * DEG; state.autoRotate = false; state.dirty = true; e.preventDefault(); }
+    else if (k === 'arrowup') { state.elev = clamp(state.elev - 4 * DEG, -0.28, 1.12); state.dirty = true; e.preventDefault(); }
+    else if (k === 'arrowdown') { state.elev = clamp(state.elev + 4 * DEG, -0.28, 1.12); state.dirty = true; e.preventDefault(); }
+    else if (k === '?') helpModal.hidden = !helpModal.hidden;
+    syncControlsUI();
+  });
+
+  // ── Экспорт SVG и PNG ──────────────────────────────────────────
+  const EXPORT_VARS = [
+    '--sheet-bg', '--grid-minor', '--grid-major', '--floor-line', '--frame-line', '--tech', '--tech-dim',
+    '--ghost', '--label-bg', '--label-border', '--label-text', '--accent', '--accent-ink', '--accent-2',
+    '--cat-ink', '--text', '--muted'
+  ];
+  function buildExportSVGString() {
+    state.hoveredId = null;
+    // Фиксируем размеры кадра в одном снимке, чтобы canvas не разъехался при ResizeObserver
+    renderScene(performance.now(), 0.016);
+    renderInfoCard();
+    const w = view.W, h = view.H;
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', w);
+    clone.setAttribute('height', h);
+    clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const cs = getComputedStyle(document.body);
+    const vars = EXPORT_VARS.map(v => `${v}:${cs.getPropertyValue(v).trim()};`).join('');
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = `svg{${vars}} .part.is-dim{opacity:1}`;
+    clone.insertBefore(style, clone.firstChild);
+    const fx = clone.querySelector('#fxLayer');
+    if (fx) fx.innerHTML = '';
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  el('btnSvg').addEventListener('click', () => {
+    const str = buildExportSVGString();
+    downloadBlob(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }), 'kot-exploded-view.svg');
+    showToast('Векторный чертёж сохранён: kot-exploded-view.svg');
+    state.dirty = true;
+  });
+
+  el('btnPng').addEventListener('click', () => {
+    const wSnap = view.W, hSnap = view.H;
+    const str = buildExportSVGString();
+    const svgBlob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const scaleOut = 2;
+      const c = document.createElement('canvas');
+      c.width = wSnap * scaleOut; c.height = hSnap * scaleOut;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, wSnap * scaleOut, hSnap * scaleOut);
+      URL.revokeObjectURL(url);
+      c.toBlob(blob => {
+        if (blob) {
+          downloadBlob(blob, 'kot-exploded-view.png');
+          showToast(`PNG сохранён в высоком разрешении (${c.width}×${c.height})`);
+        }
+        state.dirty = true;
+      }, 'image/png');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); showToast('Не удалось экспортировать PNG'); };
+    img.src = url;
+  });
+
+  el('btnShare').addEventListener('click', async () => {
+    const az = Math.round((((state.azim / DEG) % 360) + 540) % 360 - 180);
+    const elv = Math.round(state.elev / DEG);
+    const h = `explode=${state.explode.toFixed(2)}&azim=${az}&elev=${elv}&theme=${state.theme}`;
+    const url = location.origin === 'null' ? `${location.href.split('#')[0]}#${h}` : `${location.origin}${location.pathname}#${h}`;
+    history.replaceState(null, '', `#${h}`);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Ссылка на текущий ракурс и разборку скопирована');
+    } catch {
+      showToast('Параметры вида записаны в адресную строку');
+    }
+  });
+
+  // ── Resize ─────────────────────────────────────────────────────
+  const ro = new ResizeObserver(() => {
+    const r = stage.getBoundingClientRect();
+    view.W = Math.max(200, Math.round(r.width));
+    view.H = Math.max(200, Math.round(r.height));
+    svg.setAttribute('viewBox', `0 0 ${view.W} ${view.H}`);
+    state.dirty = true;
+  });
+  ro.observe(stage);
+  {
+    const r = stage.getBoundingClientRect();
+    view.W = Math.max(200, Math.round(r.width || window.innerWidth - 332));
+    view.H = Math.max(200, Math.round(r.height || window.innerHeight - 180));
+    view.cx = view.W / 2; view.cy = view.H / 2;
+    view.scale = Math.min(view.W, view.H) / 9;
+    view.goalScale = view.scale;
+    state.showNames = view.W >= 1020;
+    svg.setAttribute('viewBox', `0 0 ${view.W} ${view.H}`);
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  Главный цикл
+  // ════════════════════════════════════════════════════════════════
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.035, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+
+    if (state.moodUntil && now > state.moodUntil) {
+      state.moodUntil = 0;
+      state.mood = state.prevMood && state.prevMood !== 'shock' ? state.prevMood : 'normal';
+      state.dirty = true;
+    }
+    if (state.petBounceUntil && now > state.petBounceUntil) state.petBounceUntil = 0;
+
+    const physicsActive = state.springActive;
+    if (state.springActive) {
+      const sub = 5, h = dt / sub;
+      for (let i = 0; i < sub; i++) {
+        const acc = (state.eTarget - state.explode) * state.springK - state.ev * state.springC;
+        state.ev += acc * h;
+        state.explode += state.ev * h;
+        state.explode = clamp(state.explode, -0.04, 1.55);
+        if (state.explode < 0 && state.eTarget === 0) { state.explode = 0; state.ev = Math.max(0, state.ev); }
+      }
+      if (Math.abs(state.eTarget - state.explode) < 0.0005 && Math.abs(state.ev) < 0.002) {
+        state.explode = state.eTarget; state.ev = 0; state.springActive = false;
+      }
+      state.dirty = true;
+    }
+
+    if (state.autoRotate) {
+      state.azim += dt * 0.42;
+      state.dirty = true;
+    }
+
+    const fxActive = particles.length > 0 || shockwaves.length > 0;
+    const settling = Math.abs(view.goalScale - view.scale) > 0.06 ||
+                     Math.abs(view.goalCx - view.cx) > 0.3 ||
+                     Math.abs(view.goalCy - view.cy) > 0.3;
+    const petting = state.petBounceUntil > now || state.moodUntil > now;
+
+    if (state.dirty || physicsActive || fxActive || settling || petting) {
+      renderScene(now, dt);
+      renderInfoCard();
+      syncControlsUI();
+    }
+    if (fxActive || fxDirtyPrev) renderFX(dt);
+    fxDirtyPrev = fxActive;
+    state.dirty = false;
+    requestAnimationFrame(loop);
+  }
+  let fxDirtyPrev = false;
+
+  // Инициализация
+  setTheme(state.theme);
+  state.showNames = view.W >= 1020;
+  buildBOM();
+  renderInfoCard();
+  renderScene(performance.now(), 0.016);
+  syncControlsUI();
+  setTimeout(() => { state.hintVisible = false; state.dirty = true; }, 11000);
+
+  // Публичный API (для отладки, консоли и автотестов)
+  window.catApp = {
+    state, PARTS, view, cam,
+    setExplode(v, instant = true) {
+      v = clamp(v, 0, 1.5);
+      if (instant) { state.explode = v; state.eTarget = clamp(v,0,1); state.springActive = false; state.ev = 0; }
+      else setExplodeTarget(v, false);
+      state.dirty = true;
+    },
+    setView(o = {}) {
+      if (o.azim !== undefined) state.azim = o.azim * DEG;   // градусы
+      if (o.elev !== undefined) state.elev = o.elev * DEG;    // градусы
+      if (o.zoom !== undefined) state.userZoom = o.zoom;
+      if (o.explode !== undefined) { state.explode = o.explode; state.eTarget = clamp(o.explode, 0, 1); state.springActive = false; state.ev = 0; }
+      if (o.theme) setTheme(o.theme);
+      if (o.mood) { state.mood = o.mood; state.moodUntil = 0; }
+      state.dirty = true;
+      view.scale = view.goalScale;
+      computeAutoFit();
+      view.scale = view.goalScale; view.cx = view.goalCx; view.cy = view.goalCy;
+      renderScene(performance.now(), 0.016);
+      renderInfoCard(); syncControlsUI();
+    },
+    select(id) { state.pinnedId = id; state.hoveredId = null; state.dirty = true; renderInfoCard(); },
+    boom: doBoom, pet: doPet, reset: resetView,
+    exportPNGDataURL() {
+      return new Promise(resolve => {
+        const wSnap = view.W, hSnap = view.H;
+        const str = buildExportSVGString();
+        const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }));
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = wSnap * 2; c.height = hSnap * 2;
+          c.getContext('2d').drawImage(img, 0, 0, wSnap * 2, hSnap * 2);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.src = url;
+      });
+    }
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
